@@ -1,11 +1,47 @@
-<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simuladores de centralitas</title><style>
-:root{color-scheme:light;--tinta:#1c2630;--sua:#56636f;--raya:#cfd6d8;--azul:#17407a;--azul2:#0f2d58}*{box-sizing:border-box}body{margin:0;font:17px/1.55 "Segoe UI",system-ui,sans-serif;color:var(--tinta);background:#f3f5f4}
-header{background:var(--azul2);color:#fff;padding:2.2rem 1.2rem}header>div{max-width:62rem;margin:auto}main{max-width:64.4rem;margin:auto}h1{font-size:1.9rem;line-height:1.2;margin:0 0 .4rem}header p{margin:0;max-width:40rem}main{padding:1.6rem 1.2rem}
-article{background:#fff;border:1px solid var(--raya);border-radius:6px;padding:1.2rem 1.3rem;margin-bottom:1rem;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.4rem 2rem;align-items:center}h2{font-size:1.25rem;margin:0}article p{margin:.3rem 0 0;max-width:40rem}.sub{color:var(--sua);font-size:.95rem}
-a.ir{background:var(--azul);color:#fff;text-decoration:none;padding:.6rem 1.1rem;border-radius:4px;white-space:nowrap}a.ir:hover{background:var(--azul2)}a.ir:focus-visible{outline:3px solid #e38b00;outline-offset:2px}.pron{color:var(--sua);white-space:nowrap}
-@media(max-width:640px){article{grid-template-columns:minmax(0,1fr)}a.ir{justify-self:start;margin-top:.5rem}}</style></head><body>
-<header><div><h1>Simuladores de centralitas</h1><p>Programa cada centralita, haz llamadas de prueba y resuelve los encargos y las averías antes de tocar el equipo real.</p></div></header><main>
-<article><div><h2>NETCOM Básica 4/8</h2><p>4 líneas y 8 extensiones. Se programa marcando códigos desde el teléfono 11.</p><p class="sub">8 encargos y 8 averías</p></div><a class="ir" href="netcom.html">Abrir Netcom</a></article>
-<article><div><h2>Panasonic KX-TEA308</h2><p>3 líneas y 8 extensiones. Se programa desde la consola de mantenimiento del PC.</p><p class="sub">6 encargos y 8 averías</p></div><a class="ir" href="panasonic.html">Abrir Panasonic</a></article>
-<article><div><h2>Issabel</h2><p>Centralita IP. Se administra desde el navegador.</p></div><span class="pron">En preparación</span></article>
-<p class="sub">El trabajo se guarda en el navegador de cada ordenador. Antes de cambiar de equipo, descarga el informe y guarda la configuración. Son modelos didácticos, no productos de los fabricantes.</p></main></body></html>
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simuladores de centralitas</title>
+<meta name="description" content="Simuladores para practicar la programación de centralitas telefónicas: NETCOM Básica 4/8, Panasonic KX-TEA308 e Issabel.">
+<style>
+:root{color-scheme:light;--noche:#0c2444;--panel:#143763;--linea:#3d6798;--papel:#f6f4ee;--tinta:#17263a;--sua:#55647a;--luz:#ffb93b;--azul:#17407a;--tit:Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;font:17px/1.5 "Segoe UI",system-ui,sans-serif;color:#e9eff7;background:var(--noche)}
+.an{max-width:72rem;margin:auto;padding:0 1.4rem}
+header{padding:3rem 0 2.2rem}h1{font:600 clamp(2.1rem,5.2vw,3.7rem)/1.05 var(--tit);margin:0;text-wrap:balance}header p{margin:.9rem 0 0;max-width:36rem;font-size:1.12rem;color:#c7d5e8}
+/* regleta de donde salen los cables */
+.regleta{height:1.5rem;background:var(--panel);border-block:1px solid var(--linea)}
+.menu{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem}
+.menu li{position:relative;padding-top:4.4rem}
+.menu li::before{content:"";position:absolute;top:0;left:50%;width:6px;margin-left:-3px;height:4rem;background:var(--linea);transition:background .2s}
+.menu li::after{content:"";position:absolute;top:-1.15rem;left:50%;width:.8rem;height:.8rem;margin-left:-.4rem;border-radius:50%;background:#2a4d79;transition:background .2s,box-shadow .2s}
+.menu li:has(a:hover)::before,.menu li:has(a:focus-visible)::before{background:var(--luz)}.menu li:has(a:hover)::after,.menu li:has(a:focus-visible)::after{background:var(--luz);box-shadow:0 0 14px 3px rgba(255,185,59,.7)}
+.ficha{position:relative;display:flex;flex-direction:column;height:100%;background:var(--papel);color:var(--tinta);text-decoration:none;border-radius:10px;padding:1.6rem 1.4rem 1.3rem;transition:transform .2s}
+.ficha::before{content:"";position:absolute;top:-.7rem;left:50%;width:2.6rem;height:.9rem;margin-left:-1.3rem;background:#d9d4c5;border-radius:4px 4px 0 0}
+a.ficha:hover{transform:translateY(-5px)}a.ficha:focus-visible{outline:4px solid var(--luz);outline-offset:4px}
+.ficha svg{display:block;width:100%;height:8.6rem;margin-bottom:1rem}
+.nom{display:flex;gap:.9rem;align-items:center}.tecla{flex:none;display:grid;place-items:center;width:3.1rem;height:3.1rem;border-radius:8px;background:var(--azul);color:#fff;font:600 1.8rem/1 var(--tit);box-shadow:0 4px 0 #0a2145}
+a.ficha:active .tecla{transform:translateY(3px);box-shadow:0 1px 0 #0a2145}h2{font:600 1.4rem/1.15 var(--tit);margin:0}
+.ficha p{margin:.9rem 0 0}.pie{margin-top:auto;padding-top:1.1rem;font-size:.95rem;color:var(--sua)}.barra{height:.5rem;border-radius:9px;background:#dcd8cb;overflow:hidden;margin-bottom:.45rem}.barra i{display:block;height:100%;background:var(--azul)}
+.pronto{background:#dfe5ec}.pronto::before{background:#b9c4d1}.pronto .tecla{background:#71839a;box-shadow:0 4px 0 #52627a}
+.pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4rem;padding:2.8rem 0 0;margin:0}.pasos dt{font:600 1.12rem var(--tit);color:#fff}.pasos dd{margin:.2rem 0 0;color:#c7d5e8}
+footer{margin-top:2.4rem;padding:1.2rem 0 2rem;border-top:1px solid #274a75;font-size:.92rem;color:#b4c5db}footer p{margin:0;max-width:52rem}
+@media(max-width:860px){header{padding:2rem 0 1.6rem}.menu,.pasos{grid-template-columns:minmax(0,1fr)}.menu{gap:0}.menu li{padding-top:2.6rem}.menu li::before{height:2.2rem}.menu li+li::after{display:none}.ficha svg{height:7.4rem}.pasos{gap:1rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}a.ficha:hover{transform:none}}
+</style></head><body>
+<header><div class="an"><h1>Simuladores de centralitas</h1><p>Ha llamado al taller de telefonía. Para practicar, marque el número del simulador.</p></div></header>
+<div class="regleta"></div>
+<main class="an"><ul class="menu">
+<li><a class="ficha" href="netcom.html" data-k="1" data-s="sim-netcom48-v1" data-n="16">
+<svg viewBox="0 0 280 140" fill="none" stroke="#17407a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="22" y="14" width="112" height="78" rx="6" fill="#fff"/><path d="M22 70h112"/><circle cx="116" cy="30" r="4" fill="#ffb93b"/><path d="M36 30h44M36 42h30"/><path d="M42 92v14q0 12 12 12h98M64 92v6q0 8 8 8h80M86 92q0 2 4 2h62"/><path d="M168 74h76l14 50H154z" fill="#fff"/><path d="M164 74q-10 0-10-12t14-16q38-10 76 0 14 4 14 16t-10 12h-14l-4-12h-48l-4 12z" fill="#cfdcee"/><g fill="#17407a" stroke="none"><circle cx="190" cy="88" r="3.5"/><circle cx="206" cy="88" r="3.5"/><circle cx="222" cy="88" r="3.5"/><circle cx="189" cy="100" r="3.5"/><circle cx="206" cy="100" r="3.5"/><circle cx="223" cy="100" r="3.5"/><circle cx="188" cy="112" r="3.5"/><circle cx="206" cy="112" r="3.5"/><circle cx="224" cy="112" r="3.5"/></g></svg>
+<div class="nom"><span class="tecla">1</span><h2>NETCOM Básica 4/8</h2></div><p>Se programa a la antigua: marcando códigos desde el teléfono 11.</p><div class="pie">8 encargos y 8 averías</div></a></li>
+<li><a class="ficha" href="panasonic.html" data-k="2" data-s="sim-tea308-v1" data-n="14">
+<svg viewBox="0 0 280 140" fill="none" stroke="#17407a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><rect x="20" y="16" width="140" height="88" rx="6" fill="#fff"/><path d="M20 32h140M56 32v72M74 124h32M90 104v20"/><path d="M29 44h18M29 56h18M29 68h18"/><g fill="#cfdcee"><rect x="66" y="42" width="24" height="12"/><rect x="94" y="42" width="24" height="12"/><rect x="122" y="42" width="24" height="12"/><rect x="66" y="60" width="24" height="12"/><rect x="94" y="60" width="24" height="12" fill="#ffb93b"/><rect x="122" y="60" width="24" height="12"/><rect x="66" y="78" width="24" height="12"/><rect x="94" y="78" width="24" height="12"/><rect x="122" y="78" width="24" height="12"/></g><path d="M160 84h22"/><rect x="182" y="34" width="78" height="76" rx="6" fill="#fff"/><path d="M194 48h30M194 92h54M194 80h54"/><circle cx="246" cy="48" r="4" fill="#ffb93b"/></svg>
+<div class="nom"><span class="tecla">2</span><h2>Panasonic <span style="white-space:nowrap">KX-TEA308</span></h2></div><p>Se configura desde el PC, con la consola de mantenimiento.</p><div class="pie">6 encargos y 8 averías</div></a></li>
+<li><div class="ficha pronto">
+<svg viewBox="0 0 280 140" fill="none" stroke="#52627a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><g fill="#f4f7fa"><rect x="84" y="12" width="112" height="28" rx="5"/><rect x="84" y="46" width="112" height="28" rx="5"/></g><path d="M98 26h40M98 60h40M140 74v18M52 92h176M52 92v12M140 92v12M228 92v12"/><g fill="#71839a" stroke="none"><circle cx="180" cy="26" r="4"/><circle cx="180" cy="60" r="4"/></g><g fill="#f4f7fa"><rect x="34" y="104" width="36" height="24" rx="4"/><rect x="122" y="104" width="36" height="24" rx="4"/><rect x="210" y="104" width="36" height="24" rx="4"/></g></svg>
+<div class="nom"><span class="tecla">3</span><h2>Issabel</h2></div><p>Centralita IP que se administra desde el navegador.</p><div class="pie">En preparación. Esta línea todavía no está conectada.</div></div></li>
+</ul>
+<dl class="pasos"><div><dt>Programa</dt><dd>Lee el encargo del cliente y configura la centralita.</dd></div><div><dt>Haz llamadas</dt><dd>Prueba con los teléfonos y mira el registro.</dd></div><div><dt>Comprueba</dt><dd>Si algo falla, el simulador te dice qué revisar.</dd></div></dl>
+<footer><p>Tu trabajo se guarda en el navegador de este ordenador. Antes de cambiar de equipo, descarga el informe y guarda la configuración. Son modelos didácticos, no productos de los fabricantes.</p></footer></main>
+<script>
+document.querySelectorAll('a[data-s]').forEach(a=>{try{const d=JSON.parse(localStorage.getItem(a.dataset.s)),n=d&&d.hechos?Object.keys(d.hechos).length:0,t=+a.dataset.n;if(n)a.querySelector('.pie').innerHTML=`<div class="barra"><i style="width:${Math.min(100,n/t*100)}%"></i></div>${n} de ${t} trabajos superados`;}catch(e){}});
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.altKey||e.metaKey)return;const a=document.querySelector(`a[data-k="${e.key.replace(/\D/g,'x')}"]`);if(a)a.click();});
+</script></body></html>
