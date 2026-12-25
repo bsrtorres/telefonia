@@ -160,22 +160,24 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem 1.6re
 
 <section class="pas" id="p7"><h2>Los Shelly de verdad</h2>
 <h3>Las dos lámparas</h3>
-<ol><li>Enrosca la bombilla, conéctala a tu wifi con la aplicación de Shelly y actualízala. Si lo tuyo es una tira LED con controlador RGBW, igual.</li>
+<ol><li>En clase usamos dos <b>Shelly Multicolor Bulb E27 Gen3</b>. Enróscalas en una lámpara <b>sin regulador</b>, conéctalas a tu wifi con la aplicación de Shelly y actualízalas. Una tira LED con el Plus RGBW PM también vale.</li>
 <li>Ponla en modo <b>Color</b>, no en <b>Blanco</b>. Los modelos antiguos cambian de comportamiento según el modo.</li>
 <li>Home Assistant → <b>Ajustes → Dispositivos y servicios</b>. Suele aparecer sola; si no, <b>Añadir integración → Shelly</b> y su IP.</li>
 <li>Ponles nombres claros: «Lámpara 1» y «Lámpara 2».</li></ol>
 <h3>El relé de contacto seco</h3>
-<p>Un contacto seco es <b>un interruptor y nada más</b>: une dos bornes, pero no da corriente. Quien da la corriente es el circuito que tú conectes. En los Shelly 1 esos bornes son <b>I</b> y <b>O</b>.</p>
+<p>Un contacto seco es <b>un interruptor y nada más</b>: une dos bornes, pero no da corriente. Quien da la corriente es el circuito que tú conectes. En el <b>Shelly 1 Mini Gen3</b> (el azul) esos bornes son <b>I</b> y <b>O</b>.</p>
 <svg class="esq" viewBox="0 0 720 230" role="img" aria-label="Esquema: el positivo de una fuente de 12 voltios entra por I, sale por O, pasa por el LED con su resistencia o por el abrepuertas y vuelve al negativo"><g fill="none" stroke="#141414" stroke-width="3"><rect x="20" y="60" width="130" height="110" rx="10" fill="#fff"/><rect x="270" y="40" width="190" height="110" rx="10" fill="#fff"/><rect x="560" y="60" width="140" height="110" rx="10" fill="#fff"/><path d="M150 90h120M460 90h100M560 145H510v55H200v-55h-50"/><path d="M270 90h55M405 90h55M325 90l72-22"/></g><g fill="#141414"><circle cx="325" cy="90" r="5"/><circle cx="405" cy="90" r="5"/></g><g font-size="17" fill="#141414" text-anchor="middle"><text x="85" y="108" font-weight="700">Fuente</text><text x="85" y="130">12 V</text><text x="135" y="84" font-size="20">+</text><text x="135" y="158" font-size="20">−</text><text x="285" y="80" font-weight="700">I</text><text x="445" y="80" font-weight="700">O</text><text x="365" y="132" font-weight="700">Shelly (contacto)</text><text x="630" y="108" font-weight="700">Abrepuertas</text><text x="630" y="130">o LED + resist.</text></g></svg>
-<ol><li><b>Aliméntalo a 12 V</b> para trabajar sin 230 V: el Shelly 1 Gen3 y el Gen4 lo admiten en sus bornes de 12 V, con una fuente estabilizada. Mira el dibujo de tu modelo: <b>cada tensión va en bornes distintos</b> y equivocarse lo quema.</li>
+<ol><li><b>Son dos circuitos separados.</b> El módulo se alimenta a <b>230 V</b> por <b>L</b> y <b>N</b>. Tu circuito de 12 V va solo por <b>I</b> y <b>O</b>.</li>
+<li>Con la corriente cortada, cablea L y N, y mete el módulo en una caja cerrada de la que salgan solo los dos hilos de I y O. <b>No pongas ningún puente entre L e I</b>: metería 230 V en tu circuito.</li>
 <li>Para empezar, no conectes nada a <b>I</b> y <b>O</b>: pon el polímetro en continuidad. Al marcar <kbd>*83</kbd> pita un segundo.</li>
 <li>Después monta el circuito del dibujo con un LED y su resistencia, y por último el abrepuertas. Si es de corriente continua, pon un diodo en paralelo con la bobina, con la raya hacia el positivo.</li>
 <li>En la web del propio Shelly activa el <b>apagado automático a 1 segundo</b> (Auto OFF). Así suelta aunque se caiga la red a mitad del pulso.</li></ol>
-<p class="ojo">El <b>1PM</b> y los enchufes no valen: su salida ya lleva tensión. Busca «contacto libre de potencial» o «contacto seco».</p>
+<div class="tab"><table><tr><th>Módulo</th><th>¿Contacto seco?</th><th>Alimentación</th></tr><tr><td><b>1 Mini Gen3</b> (azul)</td><td>Sí. Hasta 30 V en continua, 5 A</td><td>Solo 230 V. <b>A 12 V no funciona</b></td></tr><tr><td><b>1 Gen3</b> o <b>1 Gen4</b></td><td>Sí</td><td>230 V, 24–48 V o 12 V, cada una en sus bornes</td></tr><tr><td><b>1PM</b> (rojo) y enchufes</td><td><b>No.</b> Por O sale la misma tensión que entra</td><td>Según modelo</td></tr></table></div>
+<p>Para hacer la práctica entera sin 230 V hace falta un 1 Gen3 o un 1 Gen4. Truco para distinguirlos: si no tiene borne <b>I</b>, no es de contacto seco.</p>
 <h3>Pon sus nombres</h3>
 <ol><li>Copia los tres nombres de Home Assistant en <a href="#datos">Tus datos</a>.</li>
 <li>En Node‑RED abre <b>¿Qué hago?</b>, cambia <kbd>LAMPARA1</kbd>, <kbd>LAMPARA2</kbd> y <kbd>RELE</kbd> y pulsa <b>Instanciar</b>.</li></ol>
-<p class="ojo neg"><b>230 voltios.</b> Las bombillas se cambian con la luz cortada. Si alimentas el relé a 230 V, corta el magnetotérmico, comprueba que no hay tensión y, si no tienes la formación, que lo haga un electricista.</p>
+<p class="ojo neg"><b>230 voltios.</b> Las bombillas se cambian con la luz cortada. Para conectar el relé, corta el magnetotérmico, comprueba que no hay tensión y, si no tienes la formación, que lo haga un electricista.</p>
 <p class="ojo">Los Shelly de primera generación necesitan además activar <b>CoIoT</b> hacia la IP de Home Assistant, puerto 5683.</p></section>
 
 <section class="pas" id="p8"><h2>Al revés: la casa llama al teléfono</h2>
@@ -230,7 +232,7 @@ form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.1rem 1.6re
 
 <section id="fuentes"><h2>De dónde sale</h2>
 <p>Montado y probado el 25 de diciembre de 2026 con Asterisk 20.6 (el de Ubuntu 24.04), Node‑RED 5 y Home Assistant 2026.12.3 reales, con teléfonos SIP, lámparas RGBW y relé virtuales. <b>No se ha probado con Shelly físicos</b> ni con la instalación en VirtualBox: esas partes siguen la documentación oficial. Los menús pueden llamarse de otra forma en tu versión.</p>
-<ul class="fu"><li><a href="https://www.home-assistant.io/installation/windows" target="_blank" rel="noopener">Home Assistant en Windows</a></li><li><a href="https://github.com/hassio-addons/app-node-red/blob/main/node-red/DOCS.md" target="_blank" rel="noopener">Aplicación Node‑RED</a></li><li><a href="https://www.home-assistant.io/integrations/shelly/" target="_blank" rel="noopener">Shelly en Home Assistant</a></li><li><a href="https://www.shelly.com/blogs/documentation/shelly-1-gen3" target="_blank" rel="noopener">Relé Shelly 1 Gen3</a></li><li><a href="https://shelly-api-docs.shelly.cloud/" target="_blank" rel="noopener">Órdenes de los Shelly</a></li><li><a href="https://docs.asterisk.org/" target="_blank" rel="noopener">Documentación de Asterisk</a></li></ul></section>
+<ul class="fu"><li><a href="https://www.home-assistant.io/installation/windows" target="_blank" rel="noopener">Home Assistant en Windows</a></li><li><a href="https://github.com/hassio-addons/app-node-red/blob/main/node-red/DOCS.md" target="_blank" rel="noopener">Aplicación Node‑RED</a></li><li><a href="https://www.home-assistant.io/integrations/shelly/" target="_blank" rel="noopener">Shelly en Home Assistant</a></li><li><a href="https://www.shelly.com/blogs/documentation/shelly-1-mini-gen3" target="_blank" rel="noopener">Relé Shelly 1 Mini Gen3</a></li><li><a href="https://www.shelly.com/blogs/documentation/shelly-1-gen3" target="_blank" rel="noopener">Relé Shelly 1 Gen3</a></li><li><a href="https://shelly-api-docs.shelly.cloud/" target="_blank" rel="noopener">Órdenes de los Shelly</a></li><li><a href="https://docs.asterisk.org/" target="_blank" rel="noopener">Documentación de Asterisk</a></li></ul></section>
 </main>
 <nav class="pro" aria-label="Progreso"><b id="cu">0 de 8</b><div><i id="ba"></i></div><a id="sig" href="#p1">Empezar</a></nav>
 <script>
