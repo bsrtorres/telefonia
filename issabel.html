@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simulador de centralita Issabel</title><style>
+:root{--tinta:#1c2630;--sua:#56636f;--papel:#f3f5f4;--caja:#fff;--raya:#cfd6d8;--azul:#17407a;--azul2:#0f2d58;--dia:#ffe49a;--noche:#a9bfe0;--alm:#f4b6c2;--bien:#1c6b3c;--mal:#a32920;--ojo:#8a5a00}
+*{box-sizing:border-box}body{margin:0;font:15px/1.45 "Segoe UI",system-ui,sans-serif;color:var(--tinta);background:var(--papel)}
+h1{font-size:1.15rem;margin:0}h2{font-size:1.15rem;margin:0 0 .2rem}h3{font-size:.95rem;margin:.2rem 0 .5rem}
+header{display:flex;flex-wrap:wrap;gap:.5rem 1rem;align-items:center;padding:.6rem 1rem;background:var(--azul2);color:#fff}header label{font-size:.85rem}header input[type=text]{width:11em}#grupo{width:5em!important}#progreso{margin-left:auto;font-size:.85rem}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer;border:1px solid #9aa6ad;background:#fff;border-radius:4px;padding:.3rem .65rem;color:var(--tinta)}button:hover:not(:disabled){background:#e9eef3}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #e38b00;outline-offset:1px}input[type=text],input[type=time],select,textarea{border:1px solid #9aa6ad;border-radius:3px;background:#fff;padding:.2rem .3rem;color:var(--tinta)}
+main{display:grid;grid-template-columns:19rem minmax(0,1fr);gap:.8rem;padding:.8rem;max-width:1500px;margin:auto}section{background:var(--caja);border:1px solid var(--raya);border-radius:6px;padding:.8rem}
+#panelT{grid-row:1/3}.lista{list-style:none;margin:0 0 .8rem;padding:0}.lista button{width:100%;text-align:left;border:0;padding:.25rem .4rem}.lista b{display:inline-block;width:1.9em;color:var(--azul)}.lista [aria-current]{background:#dfe8f4}
+#trabajo{border-top:1px solid var(--raya);padding-top:.7rem}#trabajo ul{padding-left:1.1rem}#trabajo li{margin:.25rem 0}.cita{font-style:italic}.prim{background:var(--azul);color:#fff;border-color:var(--azul);padding:.45rem .9rem}.prim:hover:not(:disabled){background:var(--azul2)}
+.nota{color:var(--sua);font-size:.85rem;margin:.3rem 0}.bien{color:var(--bien)}.mal{color:var(--mal)}.ojo{color:var(--ojo)}.chk{list-style:none;padding:0!important}.chk small{display:block;color:var(--sua);padding-left:1.2em}
+#bandera{margin:.8rem .8rem 0;position:sticky;top:0;z-index:2;background:#fff1cf;border:1px solid #d9a93a;border-radius:6px;padding:.5rem .8rem;display:flex;gap:1rem;align-items:center;justify-content:space-between}#bandera[hidden]{display:none}
+#consola{padding:0;overflow:hidden;display:grid;grid-template-columns:14.5rem minmax(0,1fr)}#menu{background:var(--azul);color:#fff;padding:.5rem}.mg>span{display:block;font-size:.8rem;margin:.45rem .3rem .1rem;opacity:.85}.mg button{display:block;width:100%;text-align:left;background:none;border:0;color:#fff;padding:.2rem .5rem}.mg button:not([aria-current]):hover{background:#2b5796!important}.mg [aria-current]{background:#fff!important;color:var(--azul2)}
+#der{min-width:0;display:flex;flex-direction:column}#barra{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.5rem .8rem;border-bottom:1px solid var(--raya);background:#eef1f2}#estadoC{font-size:.85rem}#pantalla{padding:.8rem;min-height:23rem}
+.tw{overflow-x:auto;margin-bottom:.6rem}table{border-collapse:collapse;font-size:.88rem}th,td{border:1px solid var(--raya);padding:.2rem .4rem;text-align:left}thead th{background:#e7ebed}td input[type=checkbox]{width:1.05rem;height:1.05rem;vertical-align:middle}.jk{color:var(--sua);font-variant-numeric:tabular-nums}.nw{white-space:nowrap}
+.fila{display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;align-items:flex-start;margin-bottom:.7rem}.col{flex-direction:column}.mds{flex:1;min-width:15rem}.mds label{display:block;margin-bottom:.4rem}textarea{width:100%;display:block}
+thead .dia,.mu.dia,.tira .dia,.modo.dia{background:var(--dia)}thead .noche,.mu.noche,.tira .noche,.modo.noche{background:var(--noche)}thead .alm,.mu.alm,.tira .alm,.modo.alm{background:var(--alm)}
+.tira{display:flex;width:15rem;height:1.1rem}.tira i{flex:1}.mu{display:inline-block;width:.9rem;height:.9rem;vertical-align:-2px;margin-left:.5rem}.modo{padding:.2rem .6rem;border-radius:3px;font-weight:600}
+#cab{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin-bottom:.7rem}#banco{display:grid;grid-template-columns:minmax(0,1fr) 13rem minmax(0,1.1fr);gap:1rem}
+#telefonos{display:grid;grid-template-columns:1fr 1fr;gap:.4rem;align-content:start}.tel{text-align:left;padding:.4rem .55rem;border-left:5px solid #b9c2c7;min-height:3.6rem}.tel small{display:block;color:var(--sua)}.tel.sel{box-shadow:0 0 0 2px var(--azul)}.tel.suena{border-left-color:#e38b00;background:#fff1cf}.tel.bien{border-left-color:var(--bien)}.tel.mal{border-left-color:var(--mal)}.tel.off{border-left-color:var(--azul)}.tel.bien,.tel.mal{color:var(--tinta)}
+.lcd{background:#d5dfcf;border:1px solid #8b9a83;border-radius:4px;padding:.4rem .6rem;min-height:5rem;color:var(--tinta)}.lcd b{display:block;font:600 1.15rem Consolas,monospace;overflow-wrap:anywhere}.lcd small,.lcd span{display:block;font-size:.82rem}.gancho{display:flex;gap:.4rem;margin:.5rem 0}.gancho button:first-child{flex:1}.descolgar{background:var(--bien);color:#fff}.colgar{background:var(--mal);color:#fff}.descolgar:hover{background:#14522d!important}.colgar:hover{background:#7f1e17!important}.teclas{display:grid;grid-template-columns:repeat(3,1fr);gap:.3rem}.teclas button{padding:.5rem;font-size:1.05rem}
+.lin{border-bottom:1px solid var(--raya);padding:.4rem 0}.lin>span{display:block;font-size:.85rem;color:var(--sua)}.lin>button{margin-left:.5rem}.mini{display:flex;gap:.2rem;flex-wrap:wrap;margin-top:.3rem}.mini button{padding:.2rem .55rem}
+#registro{list-style:none;margin:.3rem 0 0;padding:0;height:11.5rem;overflow:auto;font-size:.85rem}#registro time{color:var(--sua);font-family:Consolas,monospace}#registro .bien,#registro .mal{color:inherit}#registro .bien{border-left:3px solid var(--bien);padding-left:.4rem}#registro .mal{border-left:3px solid var(--mal);padding-left:.4rem}
+footer{max-width:1500px;margin:auto;padding:0 1rem 1.2rem;font-size:.85rem;color:var(--sua)}footer summary{cursor:pointer;color:var(--tinta)}
+@media(max-width:1100px){#banco{grid-template-columns:1fr 13rem}#banco>div:last-child{grid-column:1/-1}}@media(max-width:820px){main,#consola,#banco{grid-template-columns:minmax(0,1fr)}#panelT{grid-row:auto}#menu{display:flex;flex-wrap:wrap;gap:.3rem}.mg button{width:auto}#progreso{margin-left:0}}
+header a{color:#fff}.cam{display:grid;grid-template-columns:15rem minmax(0,1fr);gap:.2rem 1rem;align-items:start;margin:.45rem 0}.cam>label{padding-top:.25rem}.cam .nota{margin:.15rem 0 0}.cam input,.cam select,.cam textarea{max-width:100%}.cam textarea{width:26em;font-family:Consolas,monospace}h4{font-size:.95rem;margin:1.1rem 0 .3rem;padding-bottom:.2rem;border-bottom:1px solid var(--raya)}.acc{display:flex;gap:.5rem;margin-top:1.2rem}.ck{white-space:nowrap;margin-right:.7rem}fieldset{border:1px solid var(--raya);border-radius:5px;margin:.6rem 0;padding:.4rem .8rem .7rem}td kbd{font:600 .95em Consolas,monospace}.pend{background:#a32920!important;border-color:#a32920!important}.tabs2{display:flex;gap:.3rem;margin-bottom:.5rem}.tabs2 button{flex:1;padding:.3rem .2rem}.tabs2 [aria-pressed=true]{background:var(--azul);color:#fff}.sip label{display:block;font-size:.85rem;margin-bottom:.45rem}.sip input{width:100%;display:block}#registro{height:16rem!important}.lin label{font-size:.88rem}.tel b:empty{display:none}#pantalla select{max-width:22rem}@media(max-width:820px){.cam{grid-template-columns:minmax(0,1fr)}}</style></head><body>
+<header><a href="index.html">Inicio</a><h1>Simulador de centralita Issabel</h1><label>Nombre <input type="text" id="nom" autocomplete="off"></label><label>Grupo <input type="text" id="grupo" autocomplete="off"></label><button id="informe">Descargar informe</button><span id="progreso"></span></header>
+<div id="bandera" hidden><span>Estás en la centralita de la <b>Ferretería Roble</b>. Tu configuración de la agencia está a salvo.</span><button id="salir">Salir de la avería</button></div>
+<main><section id="panelT" aria-label="Encargos y averías"><div id="listas"></div><div id="trabajo"></div></section>
+<section id="consola" aria-label="Consola de administración"><nav id="menu" aria-label="Menú de la PBX"></nav><div id="der"><div id="barra"><button id="aplicar" class="prim">Aplicar Cambios</button><span id="estadoC" role="status"></span></div><div id="pantalla"></div></div></section>
+<section aria-label="Taller de pruebas"><div id="cab"><h2>Taller de pruebas</h2><select id="dia" aria-label="Día de la semana"></select><input type="time" id="hora" aria-label="Hora de la centralita"><button id="mas10">Avanzar 10 s</button><label><input type="checkbox" id="son"> Sonido</label></div>
+<div id="banco"><div id="telefonos"></div><div id="aparato"></div><div><h3>Llamadas desde la calle</h3><div id="calle"></div><h3 style="margin-top:.8rem">Registro de Asterisk</h3><ul id="registro"></ul></div></div></section></main>
+<footer><p><button id="exporta">Guardar configuración en un archivo</button> <button id="importa">Abrir configuración</button> <button id="nuevo">Empezar de cero (otro alumno)</button><input type="file" id="fich" accept=".json" hidden></p><details><summary>En qué se diferencia de la Issabel real</summary><p>Es un modelo didáctico, no un producto de la Issabel Foundation. Los menús, los nombres de los campos y los códigos de función siguen el código público de IssabelPBX en español, pero cada pantalla muestra solo los campos que se usan en los encargos. No hay voz, ni red, ni teléfonos SIP de verdad: el registro resume en frases lo que la consola de Asterisk mostraría con mucho más detalle. Faltan la conferencia, el fax, el aparcamiento, las grabaciones de llamadas, el cortafuegos y la gestión del sistema. Los proveedores, los números y las contraseñas son inventados.</p></details></footer>
+<script>
+// ===== Motor: modelo didáctico de IssabelPBX, sin nada de pantalla =====
+const clone=o=>JSON.parse(JSON.stringify(o));
+const DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const IP='192.168.1.50';
+// Proveedores inventados
+const PROV=[{id:'Vozfácil',host:'sip.vozfacil.example',user:'968000200',pass:'Vf-2027-azul',dids:['968000200','968000201']},{id:'Mobitel',host:'sip.mobitel.example',user:'marea01',pass:'Mt-7714-norte',dids:[]},{id:'Vozfácil',host:'sip.vozfacil.example',user:'968000300',pass:'Vf-8812-gris',dids:['968000300','968000301']}];
+const cfgVacia=()=>({ext:[],tr:[],out:[],in:[],ann:[],ivr:[],q:[],rg:[],tc:[],tg:[],bl:[],rec:[]});
+const NUEVO={ext:()=>({num:'',nom:'',cid:'',sec:'',vm:false,pin:'',mail:''}),tr:()=>({nom:'',cid:'',max:'',peer:'host=\nusername=\nsecret=\ntype=peer',reg:''}),out:()=>({nom:'',pass:'',emer:false,pats:[{ant:'',pfx:'',pat:''}],tr:['','','']}),in:()=>({desc:'',did:'',cid:'',dest:''}),ann:()=>({nom:'',rec:'',dest:''}),ivr:()=>({nom:'',desc:'',rec:'',dir:false,to:10,rei:3,idest:'',ret:3,tdest:'',ent:[{k:'',dest:''},{k:'',dest:''}]}),q:()=>({num:'',nom:'',ag:'',est:'ringall',to:15,max:0,rec:'',dest:''}),rg:()=>({num:'',nom:'',est:'ringall',t:20,ag:'',dest:''}),tg:()=>({nom:'',h:[hora0()]}),tc:()=>({nom:'',tg:'',si:'',no:''}),bl:()=>({num:'',desc:''}),rec:()=>({nom:'',txt:''})};
+function hora0(){return {hi:'',hf:'',di:'',df:'',mi:'',mf:'',ei:'',ef:''};}
+const rtNuevo=()=>({dev:Array.from({length:6},()=>({srv:'',user:'',pass:'',on:false})),dnd:{},cf:{},vm:{},cdr:[],qp:{}});
+const lista=s=>String(s||'').split(/[\s,]+/).filter(Boolean);
+const de=(c,k,id)=>c[k].find(x=>String(k==='ext'||k==='q'||k==='rg'?x.num:x.id)===String(id));
+// ----- Patrones de marcación de Asterisk -----
+function patRe(p){let r='',i=0;p=p.trim();while(i<p.length){const c=p[i];if(c==='['){const j=p.indexOf(']',i);if(j<0||!/^[0-9-]+$/.test(p.slice(i+1,j)))return null;r+=p.slice(i,j+1);i=j+1;continue;}
+  if(/[0-9*#]/.test(c))r+=c.replace(/[*]/,'\\*');else if(/x/i.test(c))r+='[0-9]';else if(/z/i.test(c))r+='[1-9]';else if(/n/i.test(c))r+='[2-9]';else if(c==='.'){if(i!==p.length-1)return null;r+='[0-9*#]+';}else return null;i++;}
+  return r?new RegExp('^'+r+'$'):null;}
+function rutaSale(c,num){
+  for(const r of c.out)for(const p of r.pats){if(!p.pat&&!p.pfx)continue;const e=patRe((p.pfx||'')+(p.pat||''));if(e&&e.test(num))return {r,num:(p.ant||'')+num.slice((p.pfx||'').length),tr:r.tr.filter(Boolean)};}
+  return null;}
+// ----- Troncales -----
+const kv=t=>Object.fromEntries(String(t.peer).split('\n').map(l=>l.trim().split('=')).filter(a=>a.length>1).map(([k,...v])=>[k.trim().toLowerCase(),v.join('=').trim()]));
+function troncal(t){const k=kv(t),us=k.username||k.defaultuser||k.fromuser;
+  const peer=PROV.find(p=>p.host===k.host&&p.user===us&&p.pass===k.secret&&/^(peer|friend)$/.test(k.type||''))||null;
+  const m=String(t.reg).trim().match(/^([^:@\s]+):([^@\s]+)@([^\/\s]+)(\/\S*)?$/);const reg=m&&PROV.find(p=>p.user===m[1]&&p.pass===m[2]&&p.host===m[3])||null;
+  return {peer,reg,host:k.host||''};}
+// ----- Horarios -----
+const hm=s=>{if(!s)return null;const [h,m]=s.split(':').map(Number);return h*60+m;};
+const entre=(v,a,b)=>{if(a===''&&b==='')return true;a=a===''?+b:+a;b=b===''?a:+b;return a<=b?v>=a&&v<=b:v>=a||v<=b;};
+function enHora(tg,f){return tg.h.some(h=>{if(!Object.values(h).some(v=>v!==''))return false;const a=hm(h.hi),b=hm(h.hf);const ho=a===null&&b===null||(a??0)<=(b??1439)?f.m>=(a??0)&&f.m<=(b??1439):f.m>=a||f.m<=b;return ho&&entre(f.d,h.di,h.df)&&entre(f.dm,h.mi,h.mf)&&entre(f.me,h.ei,h.ef);});}
+const evalTC=(c,id,f)=>{const t=de(c,'tc',id);if(!t)return null;const g=de(c,'tg',t.tg);return !!g&&enHora(g,f);};
+// Sigue un destino hasta algo que no sea una condición horaria
+function final(c,d,f){for(let i=0;i<9&&String(d).startsWith('tc,');i++){const t=de(c,'tc',d.slice(3));if(!t)return '';d=evalTC(c,t.id,f)?t.si:t.no;}return d||'';}
+function rutaEntra(c,did,cid){return c.in.find(r=>r.did===did&&r.cid&&r.cid===cid)||c.in.find(r=>r.did===did&&!r.cid)||c.in.find(r=>!r.did&&r.cid&&r.cid===cid)||c.in.find(r=>!r.did&&!r.cid)||null;}
+// ----- Teléfonos -----
+const regDev=(c,d)=>{if(!d.on)return 'Sin configurar';if(d.srv.trim()!==IP)return 'No se encuentra el servidor';const e=de(c,'ext',d.user.trim());return !e?'Extensión desconocida':e.sec!==d.pass?'Contraseña incorrecta':'';};
+const devDe=(c,rt,num)=>rt.dev.findIndex(d=>d.user.trim()===String(num)&&!regDev(c,d));
+const nomDest=(c,d)=>{if(!d)return '(sin destino)';if(d==='hang')return 'Terminar llamada: Colgar';if(d==='busy')return 'Terminar llamada: Ocupado';const [k,i]=d.split(','),z=de(c,k==='vm'?'ext':k,i);if(!z)return '(destino eliminado)';return {ext:`Extensión ${i} ${z.nom}`,vm:`Buzón de voz ${i} ${z.nom}`,ivr:`IVR: ${z.nom}`,q:`Cola ${i} ${z.nom}`,rg:`Grupo de extensiones ${i} ${z.nom}`,tc:`Condición horaria: ${z.nom}`,ann:`Anuncio: ${z.nom}`}[k];};
+const fuerte=(s,n)=>s.length>=8&&/[a-z]/i.test(s)&&/\d/.test(s)&&!s.includes(n);
+// ===== Encargos: Viajes Marea =====
+const T=(txt,ok,pista)=>({txt,ok:!!ok,pista}),F=(d,h)=>({d,m:hm(h),dm:15,me:2});
+const MAREA=['Recepción','Ventas 1','Ventas 2','Administración','Dirección','Taquilla'],norm=s=>String(s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const ig=(a,b)=>[...a].map(String).sort().join()===[...b].map(String).sort().join();
+const via=(c,num)=>{const r=rutaSale(c,num);return r?{...r,ok:r.tr.map(i=>de(c,'tr',i)).filter(Boolean).map(t=>troncal(t).peer?.id)}:null;};
+const DOCM=['IP de la centralita: 192.168.1.50','<b>Vozfácil</b> (línea principal). Servidor: sip.vozfacil.example. Usuario: 968000200. Contraseña: Vf-2027-azul. Números: 968000200 y 968000201.','<b>Mobitel</b> (móviles). Servidor: sip.mobitel.example. Usuario: marea01. Contraseña: Mt-7714-norte.','Cadena de registro: usuario:contraseña@servidor'];
+const LABV=[1,2,3,4,5];
+const ENCARGOS=[
+{id:'I1',tit:'Extensiones y teléfonos',txt:'La agencia <b>Viajes Marea</b> estrena una centralita Issabel recién instalada, sin nada configurado. Empieza por los teléfonos.',
+ req:['Crea las extensiones 201 a 206: Recepción, Ventas 1, Ventas 2, Administración, Dirección y Taquilla.','Contraseñas de 8 caracteres o más, con letras y números y sin incluir el número de la extensión.','Buzón de voz con PIN en Recepción (201) y Dirección (205).','Configura la cuenta en los seis teléfonos del taller, por el mismo orden, y regístralos.','Prueba: llama de 201 a 205 y contesta.'],
+ chk:(c,rt,g)=>{const E=i=>de(c,'ext',201+i);return [T('Extensiones 201 a 206 con su nombre',MAREA.every((n,i)=>E(i)&&norm(E(i).nom)===norm(n)),'Básico → Extensiones. Envía cada una y, al final, pulsa «Aplicar Cambios».'),T('Contraseñas seguras',c.ext.length>=6&&c.ext.every(e=>fuerte(e.sec,e.num)),'Una contraseña como 201 o 1234 se adivina en segundos desde Internet.'),T('Buzón con PIN en 201 y 205',[0,4].every(i=>E(i)&&E(i).vm&&/^\d{4,}$/.test(E(i).pin)),'Estado: Habilitado y un PIN de al menos 4 cifras.'),T('Los seis teléfonos registrados',rt.dev.every((d,i)=>d.user.trim()===String(201+i)&&!regDev(c,d)),'Selecciona cada teléfono y abre «Cuenta SIP».'),T('Llamada 201 → 205 atendida',g.has('int:201-205'),'Marca 205, pulsa Llamar y contesta en Dirección.')];}},
+{id:'I2',tit:'Líneas troncales',txt:'Los datos de los dos proveedores están en la documentación, debajo de este encargo.',
+ req:['Troncal <b>vozfacil</b>, con 4 canales como máximo y CID saliente 968000200.','Troncal <b>mobitel</b>, con 2 canales como máximo.','Las dos deben aparecer registradas.'],
+ chk:c=>{const t=p=>c.tr.find(t=>troncal(t).peer?.id===p),V=t('Vozfácil'),M=t('Mobitel');return [T('Troncal de Vozfácil: detalles del par correctos',V,'host, username, secret y type=peer. Sin espacios de más.'),T('Vozfácil registrada',V&&troncal(V).reg===troncal(V).peer,'La cadena de registro es usuario:contraseña@servidor.'),T('Vozfácil: 4 canales y CID 968000200',V&&+V.max===4&&V.cid.replace(/\D/g,'')==='968000200','CallerID Saliente y Canales máximos.'),T('Troncal de Mobitel: detalles del par correctos',M,'Es otro servidor, con otro usuario.'),T('Mobitel registrada, con 2 canales',M&&troncal(M).reg===troncal(M).peer&&+M.max===2,'Repasa la cadena de registro y los canales.')];}},
+{id:'I3',tit:'Rutas salientes',txt:'Los números se marcan tal cual, sin prefijo. Cada tipo de llamada debe ir por el proveedor que conviene.',
+ req:['<b>Emergencias:</b> 112, por Vozfácil y, si falla, por Mobitel. Marcada como ruta de emergencia.','<b>Móviles</b> (6 y 7, 9 cifras): por Mobitel y, si falla, por Vozfácil.','<b>Fijos</b> (8 y 9, 9 cifras) y los gratuitos 900: por Vozfácil y, si falla, por Mobitel.','Los números de tarificación especial (803, 806, 807 y 905) <b>no deben salir</b>.','<b>Internacionales</b> (00 y lo que siga): por Vozfácil, con la contraseña 4321.'],
+ chk:(c)=>{const o=(n,a)=>{const v=via(c,n);return v&&v.num===n&&v.ok.join()===a.join();},V='Vozfácil',M='Mobitel',e=via(c,'112'),i=via(c,'00441234567890');return [T('112 por Vozfácil y Mobitel, como emergencia',o('112',[V,M])&&e.r.emer,'Marca «Emergencia» en la ruta y pon las dos troncales en orden.'),T('Móviles por Mobitel y luego Vozfácil',['600123456','712345678'].every(n=>o(n,[M,V])),'Patrón: [67] y ocho X.'),T('Solo 9 cifras en los móviles',!via(c,'60012345')&&!via(c,'6001234567'),'Cuenta las X.'),T('Fijos y 900 por Vozfácil y luego Mobitel',['968123456','910000000','868123456','900123456'].every(n=>o(n,[V,M])),'Puedes poner varios patrones en la misma ruta.'),T('803, 806, 807 y 905 no salen',['803123456','806123456','807123456','905123456'].every(n=>!via(c,n)),'[89]XXXXXXXX los deja pasar. Prueba con 9[1-8] y 8[1-8] al principio.'),T('Internacionales por Vozfácil, con contraseña 4321',i&&i.num==='00441234567890'&&i.ok[0]===V&&i.r.pass==='4321','El punto (.) vale por una o más cifras: 00.')];}},
+{id:'I4',tit:'Horario y llamadas entrantes',txt:'Las llamadas al número principal, 968000200, deben sonar en horario de oficina y oír un aviso fuera de él.',
+ req:['<b>Horario:</b> lunes a viernes de 09:00 a 14:00 y de 16:00 a 19:00; sábados de 10:00 a 13:00.','<b>Abierto:</b> suena el grupo de extensiones 600, con Recepción (201) y Administración (204) a la vez, 20 segundos. Si nadie contesta, buzón de Recepción.','<b>Cerrado:</b> un anuncio con el horario y, después, el buzón de Recepción.','Prueba: llama desde la calle en horario y contesta.'],
+ chk:(c,rt,g)=>{const r=rutaEntra(c,'968000200','600111222'),D=(d,h)=>r?final(c,r.dest,F(d,h)):'',G=de(c,'rg','600'),ab=x=>x!==''&&!x.startsWith('ann,'),A=D(0,'12:00'),n=A.startsWith('ann,')?de(c,'ann',A.slice(4)):null,rc=n&&de(c,'rec',n.rec);return [
+  T('El 968000200 llega a una ruta entrante',r&&r.did==='968000200','El DID se escribe igual que lo manda el proveedor.'),
+  T('De lunes a viernes, abierto de 09:00 a 14:00 y de 16:00 a 19:00',LABV.every(d=>['09:01','13:58','16:01','18:58'].every(h=>ab(D(d,h)))&&['08:58','14:02','15:58','19:02'].every(h=>D(d,h).startsWith('ann,'))),'Un grupo horario puede tener varias líneas. Con una basta para la mañana y otra para la tarde.'),
+  T('Sábado de 10:00 a 13:00 y domingo cerrado',['10:01','12:58'].every(h=>ab(D(6,h)))&&['09:58','13:02','17:00'].every(h=>D(6,h).startsWith('ann,'))&&D(0,'12:00').startsWith('ann,'),'Añade otra línea para el sábado.'),
+  T('Abierto: grupo 600',D(3,'10:00')==='rg,600','Condición horaria: destino si la hora coincide.'),
+  T('Grupo 600: 201 y 204 a la vez, 20 s y buzón de 201',G&&ig(lista(G.ag),['201','204'])&&G.est==='ringall'&&+G.t===20&&G.dest==='vm,201','Revisa la lista, la estrategia, el tiempo y el destino.'),
+  T('Cerrado: anuncio grabado y buzón de 201',n&&rc&&rc.txt.trim().length>=15&&n.dest==='vm,201','Primero la grabación, después el anuncio que la usa.'),
+  T('Llamada de la calle atendida por el grupo 600',g.has('rg:600'),'Pon el reloj en horario de oficina y contesta en 201 o 204.')];}},
+{id:'I5',tit:'Cola de ventas',txt:'En Ventas se pierden llamadas cuando las dos extensiones están ocupadas. Con una cola, los clientes esperan su turno.',
+ req:['Cola <b>400</b>, «Ventas», con los agentes fijos 202 y 203.','Reparto por turnos: estrategia «Con memoria» (rrmemory).','Cada agente suena 15 segundos. Espera máxima: 60 segundos; después, buzón de Recepción.','El número 968000201 llega directamente a la cola.','Prueba: entra una llamada en la cola y la atiende un agente.'],
+ chk:(c,rt,g)=>{const q=de(c,'q','400'),r=rutaEntra(c,'968000201','600111222');return [T('Cola 400 con los agentes 202 y 203',q&&ig(lista(q.ag),['202','203']),'Un agente por línea.'),T('Estrategia con memoria',q&&q.est==='rrmemory','Estrategia de Timbrado.'),T('15 s por agente y 60 s de espera máxima',q&&+q.to===15&&+q.max===60,'0 en la espera máxima significa sin límite.'),T('Si nadie atiende, buzón de 201',q&&q.dest==='vm,201','Destino en caso de fallo.'),T('El 968000201 entra en la cola',r&&r.did==='968000201'&&r.dest==='q,400','Rutas entrantes.'),T('Llamada de la calle atendida en la cola',g.has('q:400'),'Llama al 968000201 y contesta.')];}},
+{id:'I6',tit:'Menú de voz (IVR)',txt:'La agencia quiere que un menú reparta las llamadas del número principal.',
+ req:['Graba un mensaje de bienvenida con las opciones.','<b>IVR:</b> 1 Ventas (cola 400), 2 Administración (204), 0 Recepción (grupo 600).','Sin marcado directo de extensiones.','Espera de 10 segundos. Con opción no válida o sin marcar nada, 2 reintentos y después el grupo 600.','En horario de oficina, el 968000200 va al IVR. Fuera de horario, igual que antes.','Prueba: llama y elige la opción 2.'],
+ chk:(c,rt,g)=>{const r=rutaEntra(c,'968000200','600111222'),d=r?final(c,r.dest,F(3,'10:00')):'',v=d.startsWith('ivr,')?de(c,'ivr',d.slice(4)):null,o=k=>v&&v.ent.find(e=>e.k===k)?.dest,rc=v&&de(c,'rec',v.rec);return [T('En horario, el 968000200 va a un IVR',v,'Cambia el destino de la condición horaria.'),T('Fuera de horario sigue el anuncio',r&&final(c,r.dest,F(0,'12:00')).startsWith('ann,'),'No toques el destino «si la hora no coincide».'),T('Mensaje de bienvenida grabado',rc&&rc.txt.trim().length>=20,'Grabaciones del sistema → y elígelo en «Anuncio» del IVR.'),T('Opciones 1, 2 y 0',o('1')==='q,400'&&o('2')==='ext,204'&&o('0')==='rg,600','Entradas del IVR.'),T('Sin marcado directo',v&&!v.dir,'Con el marcado directo, cualquiera puede llamar a Dirección si sabe su extensión.'),T('10 s, 2 reintentos y grupo 600',v&&+v.to===10&&+v.rei===2&&+v.ret===2&&v.idest==='rg,600'&&v.tdest==='rg,600','Son dos casos: opción inválida y tiempo excedido.'),T('Llamada dirigida a 204 desde el IVR',g.has('ivr:2'),'Usa el teclado de quien llama.')];}},
+{id:'I7',tit:'Códigos de función',txt:'Hoy formas al personal. Aquí no se toca la consola: todo se marca en los teléfonos. Necesitas los encargos I1 e I4.',
+ req:['Ventas 1 (202) activa «no molestar» y luego lo quita.','Administración (204) desvía sus llamadas a Taquilla (206). Compruébalo llamando desde 201 y anula el desvío.','Suena Dirección (205) y Ventas 2 (203) captura la llamada.','Recepción contesta una llamada de la calle y la transfiere a Dirección.','Alguien deja un mensaje en el buzón de Recepción, y Recepción lo escucha.','Recepción bloquea el número 911000000 y compruebas que ya no puede entrar.'],
+ chk:(c,rt,g)=>[T('«No molestar» activado y quitado en 202',g.has('dnd:202')&&g.has('dnd0:202'),'*78 y *79.'),T('Desvío 204 → 206 comprobado y anulado',g.has('cf:204-206')&&g.has('cf0:204'),'*72 seguido de la extensión, y *73.'),T('Llamada a 205 capturada desde 203',g.has('pk:205-203'),'** seguido de la extensión que suena.'),T('Llamada de la calle transferida de 201 a 205',g.has('tr:201-205'),'Hablando, escribe 205 y pulsa Transferir.'),T('Mensaje escuchado en el buzón de 201',g.has('vm:201'),'*97, el PIN y #.'),T('911000000 bloqueado y rechazado',g.has('bl:911000000'),'*30 seguido del número. Después, llama desde ese número.')]}
+];
+// ===== Averías: Ferretería Roble =====
+const ROBLE=['Mostrador','Pedidos 1','Pedidos 2','Contabilidad','Gerencia','Almacén'];
+function cfgRoble(){const c=cfgVacia();
+  c.ext=ROBLE.map((n,i)=>({...NUEVO.ext(),num:String(301+i),nom:n,sec:'Roble-k'+(71+i),vm:i===0||i===4,pin:i===0||i===4?'2580':''}));
+  c.tr=[{...NUEVO.tr(),id:1,nom:'vozfacil',cid:'968000300',max:'4',peer:'host=sip.vozfacil.example\nusername=968000300\nsecret=Vf-8812-gris\ntype=peer',reg:'968000300:Vf-8812-gris@sip.vozfacil.example'}];
+  const o=(id,nom,p,x)=>({...NUEVO.out(),id,nom,pats:p.map(pat=>({ant:'',pfx:'',pat})),tr:['1','',''],...x});
+  c.out=[o(1,'Emergencias',['112'],{emer:true}),o(2,'Moviles',['[67]XXXXXXXX']),o(3,'Fijos',['9[1-8]XXXXXXX','8[1-8]XXXXXXX','900XXXXXX'])];
+  c.rec=[{id:1,nom:'Bienvenida',txt:'Ferretería Roble. Para hacer un pedido, marque 1. Para contabilidad, marque 2. Si no, espere.'},{id:2,nom:'Cerrado',txt:'Ferretería Roble. Abrimos de lunes a viernes de ocho a cinco y los sábados de nueve a una.'}];
+  c.ann=[{id:1,nom:'Cerrado',rec:'2',dest:'vm,301'}];
+  c.rg=[{...NUEVO.rg(),num:'610',nom:'Tienda',ag:'301\n306',t:20,dest:'vm,301'}];
+  c.q=[{...NUEVO.q(),num:'410',nom:'Pedidos',ag:'302\n303',est:'ringall',to:15,max:90,dest:'vm,301'}];
+  c.ivr=[{...NUEVO.ivr(),id:1,nom:'Principal',rec:'1',to:5,rei:2,ret:1,idest:'rg,610',tdest:'rg,610',ent:[{k:'1',dest:'q,410'},{k:'2',dest:'ext,304'}]}];
+  c.tg=[{id:1,nom:'Abierto',h:[{...hora0(),hi:'08:00',hf:'17:00',di:'1',df:'5'},{...hora0(),hi:'09:00',hf:'13:00',di:'6',df:'6'}]}];
+  c.tc=[{id:1,nom:'Horario tienda',tg:'1',si:'ivr,1',no:'ann,1'}];
+  c.in=[{id:1,desc:'Principal',did:'968000300',cid:'',dest:'tc,1'},{id:2,desc:'Pedidos',did:'968000301',cid:'',dest:'q,410'}];
+  return c;}
+const rtRoble=()=>{const r=rtNuevo();r.dev=ROBLE.map((_,i)=>({srv:IP,user:String(301+i),pass:'Roble-k'+(71+i),on:true}));return r;};
+const DOCR=['IP de la centralita: 192.168.1.50. Extensiones 301 a 306. Contraseñas: Roble-k71 a Roble-k76, por orden.','Proveedor Vozfácil: sip.vozfacil.example, usuario 968000300, contraseña Vf-8812-gris.','Salidas: 112, móviles de 9 cifras (6 y 7), fijos y 900. Tarificación especial, no.','968000300: de lunes a viernes de 08:00 a 17:00 y sábados de 09:00 a 13:00, IVR. Cerrado: anuncio y buzón de 301.','IVR: 1 Pedidos (cola 410), 2 Contabilidad (304). Si no marcan, grupo 610.','Cola 410: suenan a la vez 302 y 303. Grupo 610: 301 y 306; si no contestan, buzón de 301.','968000301: directo a la cola 410.'];
+const orden=c=>{const o=clone(c);['q','rg'].forEach(k=>o[k].forEach(x=>x.ag=lista(x.ag).sort().join()));o.tr.forEach(t=>{const e=troncal(t);t.peer=e.peer?.user||'';t.reg=e.reg?.user||'';});o.ivr.forEach(v=>v.ent=v.ent.filter(e=>e.k!=='').sort((a,b)=>a.k<b.k?-1:1));o.out.forEach(r=>{r.pats=r.pats.filter(p=>p.pat||p.pfx).map(p=>p.ant+'|'+p.pfx+'|'+p.pat.toUpperCase()).sort();r.tr=r.tr.filter(Boolean).map(String);});o.in.sort((a,b)=>a.did<b.did?-1:1);o.ext.sort((a,b)=>a.num<b.num?-1:1);o.ext.forEach(e=>{delete e.sec;delete e.mail;delete e.cid;});
+  o.tg=o.tg.map(()=>0);o.rec=0;delete o.ann;const F2=[];for(let d=0;d<7;d++)for(let m=1;m<1440;m+=7)F2.push(final(c,'tc,1',{d,m,dm:15,me:2}));o.hor=F2.join();['q','rg','ivr'].forEach(k=>o[k].forEach(x=>{for(const p in x)if(typeof x[p]==='number')x[p]=String(x[p]);}));return JSON.stringify(o);};
+const sana=(c,rt)=>orden(c)===orden(cfgRoble())&&rt.dev.every((d,i)=>d.user.trim()===String(301+i)&&!regDev(c,d))&&!Object.values(rt.dnd).some(Boolean)&&!Object.values(rt.cf).some(Boolean);
+const AVERIAS=[
+{id:'D1',tit:'Pedidos 2, sin línea',sint:'«El teléfono de Pedidos 2 no llama ni recibe. Ayer lo cambiamos por uno nuevo y copiamos los datos a mano.»',mete:(c,rt)=>{rt.dev[2].pass='Roble-k37';}},
+{id:'D2',tit:'Aislados',sint:'«Entre nosotros hablamos bien, pero no podemos llamar a la calle ni nos entra ninguna llamada. El proveedor dice que todo está bien.»',mete:c=>{c.tr[0].peer=c.tr[0].peer.replace('Vf-8812-gris','Vf-8821-gris');c.tr[0].reg=c.tr[0].reg.replace('Vf-8812-gris','Vf-8821-gris');}},
+{id:'D3',tit:'Móviles, imposible',sint:'«A los fijos llamamos sin problema. A los móviles, siempre oímos que el número no se puede marcar.»',mete:c=>{c.out[1].pats[0].pat='[67]XXXXXXX';}},
+{id:'D4',tit:'Marque 2 para… ¿el almacén?',sint:'«Los clientes marcan 2 para Contabilidad y les contesta el Almacén.»',mete:c=>{c.ivr[0].ent[1].dest='ext,306';}},
+{id:'D5',tit:'Los sábados, cerrado',sint:'«Los sábados por la mañana estamos en la tienda, y a los clientes les sale el mensaje de cerrado.»',mete:c=>{c.tg[0].h[1].di='0';c.tg[0].h[1].df='0';}},
+{id:'D6',tit:'Trabaja siempre el mismo',sint:'«Todas las llamadas de la cola le suenan a Pedidos 1. A Pedidos 2 no le entra ninguna, aunque puede llamar y recibir llamadas.»',mete:c=>{c.q[0].ag='302\n330';}},
+{id:'D7',tit:'El segundo número no existe',sint:'«Quien llama al 968000301 oye que el número no está en servicio. El 968000300 funciona.»',mete:c=>{c.in[1].did='968000310';}},
+{id:'D8',tit:'Contabilidad no contesta nunca',sint:'«A Contabilidad no le suena el teléfono, ni desde dentro ni desde la calle. Pero ellos sí pueden llamar.» En la consola está todo bien.',mete:(c,rt)=>{rt.dnd['304']=true;}}
+];
+const $=s=>document.querySelector(s),h=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const CLAVE='sim-issabel-v1',X6=[0,1,2,3,4,5];
+let db=cfgVacia(),cfg=clone(db),rt=rtNuevo(),sec='ext',dr=null,edId=null,aviso='';
+let reloj={d:3,m:600,s:0},ph,calls,nid,sel=0,ver='tel',log=[],logros=new Set(),sonido=false,caida={},calle=[{cid:'600111222',did:''},{cid:'911000000',did:''}];
+let trabajo='I1',hechos={},intentos={},alumno={nom:'',grupo:''},averia=null,guardado=null,ultRes=null;
+function limpia(){ph=X6.map(()=>({st:'idle',buf:'',msg:'',call:null}));calls=[];nid=1;}limpia();
+const LUG=()=>averia?ROBLE:MAREA,fecha=()=>({d:reloj.d,m:reloj.m,dm:15,me:2}),dids=()=>PROV[averia?2:0].dids;
+const hora=()=>`${String(Math.floor(reloj.m/60)).padStart(2,'0')}:${String(reloj.m%60).padStart(2,'0')}`;
+function apunta(t,k=''){log.unshift({h:hora()+':'+String(reloj.s).padStart(2,'0'),t,k});log.length=Math.min(log.length,90);}
+const logro=x=>{if(!averia)logros.add(x);};
+const sucio=()=>JSON.stringify(db)!==JSON.stringify(cfg);
+function guarda(){try{const b=averia?guardado:{db,cfg,rt};localStorage.setItem(CLAVE,JSON.stringify({db:b.db,cfg:b.cfg,rt:b.rt,logros:[...logros],hechos,intentos,alumno}));}catch(e){}}
+function carga(){try{const d=JSON.parse(localStorage.getItem(CLAVE));if(d&&d.db){db=d.db;cfg=d.cfg;rt={...rtNuevo(),...d.rt};logros=new Set(d.logros);hechos=d.hechos;intentos=d.intentos;alumno=d.alumno;}}catch(e){}}
+let ac=null;function pita(f,d,g=.05){if(!sonido)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.value=g;o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+function habla(t){if(!sonido||!window.speechSynthesis||!t)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u);}
+
+// ===== Llamadas =====
+const num=i=>regDev(cfg,rt.dev[i])?'':rt.dev[i].user.trim(),laCall=id=>calls.find(c=>c.id===id);
+const suena=i=>ph[i].st==='idle'&&num(i)&&calls.find(c=>c.rings&&c.rings.includes(i));
+const libre=i=>i>=0&&ph[i].st==='idle'&&!suena(i);
+const quien=p=>p.d!==undefined?num(p.d)||LUG()[p.d]:p.s!==undefined?p.cid:p.o;
+const otro=(c,i)=>c.a.d===i?c.b:c.a;
+function cierra(c,t,disp){if(!calls.includes(c))return;calls=calls.filter(k=>k!==c);if(c.a.s!==undefined&&window.speechSynthesis)speechSynthesis.cancel();
+  [c.a,c.b].forEach(p=>{if(p&&p.d!==undefined&&ph[p.d].call===c.id)ph[p.d]={st:'idle',buf:'',msg:t||'Llamada terminada',call:null};});
+  rt.cdr.unshift({h:DIAS[reloj.d].slice(0,3)+' '+hora(),de:c.de||quien(c.a),a:c.dst,dur:c.hab||0,e:disp||(c.hab!==undefined?'ANSWERED':'NO ANSWER')});rt.cdr.length=Math.min(rt.cdr.length,60);}
+function crea(o){const c={id:nid++,t:0,rings:null,...o};c.de=quien(c.a);calls.push(c);if(c.a.d!==undefined){ph[c.a.d].st='llama';ph[c.a.d].call=c.id;ph[c.a.d].msg='';ph[c.a.d].buf='';}return c;}
+function pon(c,st,o={}){Object.assign(c,{st,t:0,rings:null,buf:'',...o});if(c.a.d!==undefined&&ph[c.a.d].call===c.id)ph[c.a.d].st=st==='habla'?'habla':'llama';}
+// Manda la llamada a un destino
+function ve(c,d,n=0){
+  if(n>12){apunta('La llamada da vueltas entre destinos: se corta.','mal');return cierra(c,'','FAILED');}
+  if(!d){apunta('No hay destino configurado: se cuelga.','mal');return cierra(c,'','FAILED');}
+  if(d==='hang'){apunta('Terminar llamada: Colgar.');return cierra(c);}
+  if(d==='busy'){apunta('Terminar llamada: Ocupado.');return cierra(c,'Ocupado','BUSY');}
+  const [k,i]=d.split(','),z=de(cfg,k==='vm'?'ext':k,i);if(!z){apunta('El destino ya no existe: se cuelga.','mal');return cierra(c,'','FAILED');}
+  if(k==='tc'){const v=evalTC(cfg,i,fecha());apunta(`Condición horaria «${z.nom}»: la hora ${v?'':'no '}coincide.`);return ve(c,v?z.si:z.no,n+1);}
+  if(k==='ann'){const r=de(cfg,'rec',z.rec);apunta(`Anuncio «${z.nom}».`);pon(c,'ann',{nx:z.dest,txt:r?.txt||'',tm:Math.max(2,Math.ceil((r?.txt||'').length/14))});habla(c.txt);return;}
+  if(k==='ivr')return ivr(c,i,true);
+  if(k==='q'){apunta(`${quien(c.a)} entra en la cola ${i} «${z.nom}».`);pon(c,'cola',{q:i,w:0,rt:0});const r=de(cfg,'rec',z.rec);if(r)habla(r.txt);return;}
+  if(k==='rg'){apunta(`Grupo de extensiones ${i} «${z.nom}».`);pon(c,'rg',{g:i,ix:0});return grupo(c);}
+  if(k==='vm'){if(!z.vm){apunta(`La ${i} no tiene buzón: se cuelga.`,'mal');return cierra(c,'Sin respuesta');}apunta(`Buzón de voz de ${i}: «Deje su mensaje después de la señal».`);pon(c,'vm',{x:i});return;}
+  ext(c,i);
+}
+function ext(c,x,n=0){
+  const e=de(cfg,'ext',x);
+  if(rt.cf[x]&&n<3){const y=rt.cf[x];apunta(`${x} tiene un desvío a ${y}.`);if(de(cfg,'ext',y)){c.cf=x+'-'+y;return ext(c,y,n+1);}return cierra(c,'No disponible','FAILED');}
+  const i=devDe(cfg,rt,x),nv=w=>{apunta(`${x}: ${w}.`,'mal');if(e&&e.vm)return ve(c,'vm,'+x);cierra(c,w==='ocupada'?'Ocupado':'No disponible',w==='ocupada'?'BUSY':'NO ANSWER');};
+  if(rt.dnd[x])return nv(averia?'no acepta la llamada':'«no molestar» activado');if(i<0)return nv('no hay ningún teléfono registrado');if(!libre(i))return nv('ocupada');
+  pon(c,'ring',{rings:[i],x,tm:15});apunta(`Suena la ${x}.`);
+}
+function grupo(c){const g=de(cfg,'rg',c.g);if(!g)return cierra(c);const l=lista(g.ag).map(x=>rt.cf[x]||x).map(x=>rt.dnd[x]?-1:devDe(cfg,rt,x)).filter(libre);
+  if(g.est==='ringall')c.rings=[...new Set(l)];else{c.rings=l.length?[l[c.ix%l.length]]:[];c.ix++;}
+  if(!c.rings.length){apunta(`Grupo ${c.g}: nadie disponible.`);return ve(c,g.dest,1);}apunta(`Grupo ${c.g}: suena ${c.rings.map(num).join(', ')}.`);}
+function colaBusca(c){const q=de(cfg,'q',c.q);if(!q)return cierra(c);let l=lista(q.ag).filter(x=>!rt.dnd[x]).map(x=>devDe(cfg,rt,x)).filter(libre);l=[...new Set(l)];
+  if(!l.length){if(!c.av){c.av=1;apunta(`Cola ${c.q}: ningún agente libre. Suena música en espera.`);}return;}c.av=0;
+  if(q.est!=='ringall'){if(q.est==='random')l=[l[Math.random()*l.length|0]];else if(q.est==='linear')l=[l[c.li?c.li%l.length:0]],c.li=(c.li||0)+1;else{const od=lista(q.ag),u=rt.qp[c.q]??-1;const s=l.map(i=>[i,(od.indexOf(num(i))-u-1+od.length*2)%od.length]).sort((a,b)=>a[1]-b[1]);l=[s[0][0]];rt.qp[c.q]=od.indexOf(num(l[0]));}}
+  c.rings=l;c.rt=0;apunta(`Cola ${c.q}: suena ${l.map(num).join(', ')}.`);}
+function ivr(c,id,ini){const v=de(cfg,'ivr',id);if(!v)return cierra(c);if(ini){c.mal=0;c.tar=0;apunta(`IVR «${v.nom}».`);}const r=de(cfg,'rec',v.rec);pon(c,'ivr',{v:id,txt:r?.txt||'',tm:Math.ceil((r?.txt||'').length/14)+(+v.to||10)});if(!r)apunta('El IVR no tiene anuncio: silencio.');habla(c.txt);}
+function teclaIVR(c,k){if(c.st!=='ivr')return;if(window.speechSynthesis)speechSynthesis.cancel();c.buf+=k;c.dt=0;const v=de(cfg,'ivr',c.v),e=v.ent.filter(e=>e.k!==''),ex=v.dir?cfg.ext.map(x=>x.num):[];
+  const mas=[...e.map(z=>z.k),...ex].some(z=>z.startsWith(c.buf)&&z!==c.buf);if(!mas)opcIVR(c);}
+function opcIVR(c){const v=de(cfg,'ivr',c.v),b=c.buf,e=v.ent.find(e=>e.k===b&&b!=='');apunta(`Marcado en el IVR: ${b}.`);
+  if(e){c.op=b;return ve(c,e.dest,1);}if(v.dir&&de(cfg,'ext',b))return ve(c,'ext,'+b,1);
+  c.mal++;apunta('Opción no válida.');if(c.mal>+v.rei)return ve(c,v.idest,1);ivr(c,c.v);}
+// Llamada desde la calle
+function entra(s,cid,did){
+  const pv=averia?PROV[2]:PROV[0],t=cfg.tr.find(t=>troncal(t).reg===pv);
+  const c=crea({a:{s,cid,did},dst:did,st:'ini'});
+  if(caida[pv.id]||!t){calls=calls.filter(k=>k!==c);apunta(`${cid} llama al ${did}: el proveedor no encuentra la centralita (troncal sin registrar).`,'mal');calle[s].msg='Fuera de servicio';return;}
+  if(t.max!==''&&canales(t.id)>=+t.max){calls=calls.filter(k=>k!==c);calle[s].msg='Ocupado: no quedan canales';apunta(`Troncal ${t.nom}: canales completos.`,'mal');return;}
+  c.trk=t.id;calle[s].msg='';apunta(`Entra ${cid} por ${t.nom}, DID ${did}.`);
+  if(cfg.bl.some(b=>b.num===cid)){logro('bl:'+cid);apunta(`${cid} está en la lista de bloqueo: se rechaza.`,'bien');calle[s].msg='Rechazada';return cierra(c,'','FAILED');}
+  const r=rutaEntra(cfg,did,cid);if(!r){apunta(`Ninguna ruta entrante coincide con el DID ${did}: «número fuera de servicio».`,'mal');calle[s].msg='«El número no está en servicio»';return cierra(c,'','FAILED');}
+  apunta(`Ruta entrante «${r.desc||r.did||'cualquier DID'}» → ${nomDest(cfg,r.dest)}.`);ve(c,r.dest);
+}
+const canales=id=>calls.filter(c=>c.trk===id).length;
+// Marcación desde un teléfono
+function marca(i){
+  const p=ph[i],n=p.buf,x=num(i);p.buf='';p.msg='';if(!n)return;
+  if(!x){p.msg='Sin registrar';apunta(`${LUG()[i]} no puede llamar: teléfono sin registrar.`,'mal');return;}
+  const ok=t=>{p.msg=t;apunta(`${x}: ${t}.`,'bien');guarda();},no=t=>{p.msg=t;apunta(`${x} marca ${n}: ${t}.`,'mal');};let m;
+  if(n==='*78'){rt.dnd[x]=true;logro('dnd:'+x);return ok('«No molestar» activado');}
+  if(n==='*79'){if(rt.dnd[x]&&logros.has('dnd:'+x))logro('dnd0:'+x);delete rt.dnd[x];return ok('«No molestar» desactivado');}
+  if(n==='*76'){rt.dnd[x]?delete rt.dnd[x]:rt.dnd[x]=true;return ok('«No molestar» '+(rt.dnd[x]?'activado':'desactivado'));}
+  if(m=n.match(/^\*72(\d+)$/)){if(m[1]===x||!de(cfg,'ext',m[1]))return no('el desvío del simulador necesita otra extensión');rt.cf[x]=m[1];return ok(`Desvío activado a ${m[1]}`);}
+  if(n==='*73'){if(rt.cf[x]&&[...logros].some(l=>l.startsWith('cf:'+x+'-')))logro('cf0:'+x);delete rt.cf[x];return ok('Desvío anulado');}
+  if(n==='*43'){const c=crea({a:{d:i},dst:n,st:'eco'});pon(c,'eco');return apunta(`${x}: prueba de eco.`);}
+  if(n==='*65')return ok(`Su extensión es la ${x}`);if(n==='*60')return ok(`Son las ${hora()}`);
+  if(m=n.match(/^\*3([01])(\d+)$/)){const f=c=>{c.bl=c.bl.filter(b=>b.num!==m[2]);if(m[1]==='0')c.bl.push({id:sig(c.bl),num:m[2],desc:'Desde '+x});};f(cfg);f(db);if(sec==='bl'&&!dr)pintaConsola();return ok(`${m[2]} ${m[1]==='0'?'añadido a':'quitado de'} la lista de bloqueo`);}
+  if(n==='*8'||(m=n.match(/^\*\*(\d+)$/))){const j=m?devDe(cfg,rt,m[1]):-1,c=calls.find(c=>c.rings&&(m?c.rings.includes(j):c.rings.length)&&c.a.d!==i);if(!c)return no('no suena ninguna llamada que capturar');if(m)logro(`pk:${m[1]}-${x}`);apunta(`${x} captura la llamada.`);return contesta(i,c);}
+  if(n==='*97'||(m=n.match(/^\*98(\d+)$/))){const b=m?m[1]:x,e=de(cfg,'ext',b);if(!e||!e.vm)return no('ese buzón no existe');p.st='pin';p.vb=b;return apunta(`${x} entra en el buzón de ${b}. Pide el PIN.`);}
+  if(n==='7777'){const c=crea({a:{d:i},dst:n,st:'ini'}),r=rutaEntra(cfg,'',x);apunta(`${x} simula una llamada entrante (7777).`);return r?ve(c,r.dest):(apunta('No hay ruta para cualquier DID.','mal'),cierra(c,'Fuera de servicio','FAILED'));}
+  if(n===x)return no('es tu propia extensión');
+  for(const k of ['ext','q','rg'])if(de(cfg,k,n)){apunta(`${x} llama a ${n}.`);return ve(crea({a:{d:i},dst:n,st:'ini',intl:1}),k+','+n);}
+  if(/[*#]/.test(n))return no('código no válido');
+  const r=rutaSale(cfg,n);if(!r)return no('ninguna ruta saliente coincide. «Su llamada no puede completarse»');
+  if(r.r.pass){p.st='pw';p.ru=r;p.nm=n;return apunta(`Ruta «${r.r.nom}»: pide contraseña.`);}
+  sale(i,r,n);
+}
+function sale(i,r,n){const x=num(i),p=ph[i];p.st='idle';apunta(`${x} → ${n}: ruta «${r.r.nom}».`);
+  for(const id of r.tr){const t=de(cfg,'tr',id);if(!t)continue;const e=troncal(t);
+    if(!e.peer||caida[e.peer.id]){apunta(`Troncal ${t.nom}: ${e.peer?'no responde':'el proveedor rechaza la llamada'}. Se prueba la siguiente.`,'mal');continue;}
+    if(t.max!==''&&canales(t.id)>=+t.max){apunta(`Troncal ${t.nom}: canales completos.`);continue;}
+    const c=crea({a:{d:i},dst:r.num,st:'ini',trk:t.id});c.b={o:r.num};pon(c,'habla');c.hab=0;logro('sale');return apunta(`${x} habla con ${r.num} por ${t.nom}.`,'bien');}
+  p.msg='Todos los circuitos están ocupados';apunta('No queda ninguna troncal: «todos los circuitos están ocupados».','mal');
+  rt.cdr.unshift({h:DIAS[reloj.d].slice(0,3)+' '+hora(),de:x,a:n,dur:0,e:'FAILED'});}
+function contesta(i,c=suena(i)){if(!c)return;const x=num(i);if(c.st==='cola'){logro(c.a.s!==undefined?'q:'+c.q:'');}if(c.st==='rg'&&c.a.s!==undefined)logro('rg:'+c.g);if(c.op&&c.st==='ring'&&c.op==='2')logro('ivr:2');
+  if(c.intl&&!c.cf&&c.st==='ring')logro(`int:${num(c.a.d)}-${x}`);if(c.cf)logro('cf:'+c.cf);
+  c.b={d:i};pon(c,'habla');c.hab=c.hab||0;Object.assign(ph[i],{st:'habla',call:c.id,buf:'',msg:''});apunta(`${x} contesta a ${quien(c.a)}.`,'bien');}
+function cuelga(i){const p=ph[i],c=laCall(p.call);if(c){apunta(`${num(i)||LUG()[i]} cuelga.`);cierra(c);}ph[i]={st:'idle',buf:'',msg:c?'Llamada terminada':'',call:null};}
+function transf(i){const p=ph[i],c=laCall(p.call),n=p.buf,o=otro(c,i),x=num(i);if(!n)return;const k=['ext','q','rg'].find(k=>de(cfg,k,n));if(!k||n===x){p.buf='';p.msg='Destino no válido';apunta(`${x}: no se puede transferir a ${n}.`,'mal');return;}
+  apunta(`${x} transfiere la llamada a ${n}.`,'bien');if(o.s!==undefined)logro(`tr:${x}-${n}`);ph[i]={st:'idle',buf:'',msg:'Llamada transferida',call:null};c.a=o;c.b=null;c.cf=null;c.op=null;c.intl=0;if(o.d!==undefined)ph[o.d].call=c.id;ve(c,k+','+n);}
+function tecla(i,k){const p=ph[i],c=laCall(p.call);pita(770,.08);p.msg='';
+  if(p.st==='pin'||p.st==='pw'){if(k!=='#'){p.buf+=k;return;}const b=p.buf;p.buf='';
+    if(p.st==='pw'){p.st='idle';if(b===p.ru.r.pass)sale(i,p.ru,p.nm);else{p.msg='Contraseña incorrecta';apunta('Contraseña de la ruta incorrecta.','mal');}return;}
+    p.st='idle';const e=de(cfg,'ext',p.vb),v=rt.vm[p.vb]||[];if(!e||b!==e.pin){p.msg='PIN incorrecto';return apunta(`Buzón ${p.vb}: PIN incorrecto.`,'mal');}
+    const nv=v.filter(m=>!m.l);p.msg=nv.length?`${nv.length} mensaje(s) nuevo(s). Último: de ${nv[0].de}, ${nv[0].h}`:'No hay mensajes nuevos';apunta(`Buzón ${p.vb}: ${p.msg}.`,'bien');if(nv.length){logro('vm:'+p.vb);nv.forEach(m=>m.l=1);}guarda();return;}
+  if(c&&c.st==='ivr'){teclaIVR(c,k);return;}
+  if(p.buf.length<20)p.buf+=k;}
+function segundo(){
+  reloj.s++;if(reloj.s>59){reloj.s=0;reloj.m++;if(reloj.m>1439){reloj.m=0;reloj.d=(reloj.d+1)%7;}}
+  calls.slice().forEach(c=>{if(!calls.includes(c))return;c.t++;
+    if(c.rings){c.rings=c.rings.filter(i=>num(i)&&ph[i].st==='idle');if(c.rings.length)pita(425,.5,.04);}
+    if(c.st==='habla'){c.hab++;return;}
+    if(c.st==='ann'&&c.t>=c.tm)return ve(c,c.nx,1);
+    if(c.st==='vm'&&c.t>=6){(rt.vm[c.x]=rt.vm[c.x]||[]).unshift({de:c.de,h:DIAS[reloj.d]+' '+hora()});const e=de(cfg,'ext',c.x);apunta(`Mensaje de ${c.de} guardado en el buzón de ${c.x}${e&&e.mail?` y enviado a ${e.mail}`:''}.`,'bien');guarda();return cierra(c,'Mensaje grabado');}
+    if(c.st==='ivr'){const v=de(cfg,'ivr',c.v);if(!v)return cierra(c);if(c.buf){c.dt=(c.dt||0)+1;if(c.dt>=3)opcIVR(c);return;}if(c.t>=c.tm){c.tar++;apunta('IVR: no se marca nada.');if(c.tar>+v.ret)return ve(c,v.tdest,1);ivr(c,c.v);}return;}
+    if(c.st==='ring'&&(c.t>=c.tm||!c.rings.length)){const e=de(cfg,'ext',c.x);apunta(`${c.x} no contesta.`);return e&&e.vm?ve(c,'vm,'+c.x,1):cierra(c,'Sin respuesta');}
+    if(c.st==='rg'){const g=de(cfg,'rg',c.g);if(!g)return cierra(c);if(c.t>=+g.t||!c.rings.length){apunta(`Grupo ${c.g}: nadie contesta.`);return ve(c,g.dest,1);}if(g.est!=='ringall'&&c.t%5===0)grupo(c);return;}
+    if(c.st==='cola'){const q=de(cfg,'q',c.q);if(!q)return cierra(c);c.w++;if(+q.max&&c.w>=+q.max){apunta(`Cola ${c.q}: se acaba la espera máxima.`);return ve(c,q.dest,1);}
+      if(c.rings&&c.rings.length){c.rt++;if(c.rt>=+q.to){apunta(`Cola ${c.q}: ${c.rings.map(num).join(', ')} no contesta.`);c.rings=null;c.rt=-3;}}else{c.rings=null;c.rt++;if(c.rt>=1)colaBusca(c);}}
+  });
+  pintaTaller();
+}
+
+// ===== Consola =====
+const MENU=[['Básico',[['ext','Extensiones'],['out','Rutas salientes'],['tr','Líneas troncales'],['fc','Códigos de función']]],['Control de llamadas entrantes',[['in','Rutas entrantes'],['tg','Grupos horarios'],['tc','Condiciones horarias'],['rg','Grupos de extensiones'],['q','Colas'],['ivr','IVR'],['ann','Anuncios'],['bl','Lista de bloqueo']]],['Opciones internas',[['rec','Grabaciones del sistema']]],['Informes',[['cdr','Informe de llamadas']]]];
+const SING={ext:'extensión',out:'ruta saliente',tr:'línea troncal SIP',in:'ruta entrante',tg:'grupo horario',tc:'condición horaria',rg:'grupo de extensiones',q:'cola',ivr:'IVR',ann:'anuncio',bl:'número',rec:'grabación'};
+const pk=(k,x)=>k==='ext'||k==='q'||k==='rg'?x.num:x.id,sig=a=>a.reduce((m,x)=>Math.max(m,x.id||0),0)+1;
+const val=p=>p.split('.').reduce((o,k)=>o[k],dr);
+const opt=(v,ops)=>ops.map(([a,b])=>`<option value="${h(a)}"${String(a)===String(v)?' selected':''}>${h(b)}</option>`).join('');
+const cam=(t,c,n='')=>`<div class="cam"><label>${t}</label><div>${c}${n?`<p class="nota">${n}</p>`:''}</div></div>`;
+const I=(p,l,w=16,x='')=>`<input type="text" data-p="${p}" aria-label="${h(l)}" value="${h(val(p))}" style="width:${w}em" autocomplete="off" ${x}>`,S=(p,l,o)=>`<select data-p="${p}" aria-label="${h(l)}">${opt(val(p),o)}</select>`,K=(p,l)=>`<input type="checkbox" data-p="${p}" aria-label="${h(l)}"${val(p)?' checked':''}>`,A=(p,l,r=4)=>`<textarea data-p="${p}" aria-label="${h(l)}" rows="${r}" spellcheck="false">${h(val(p))}</textarea>`;
+function D(p,l){const v=val(p),G=[['Extensiones','ext',db.ext],['Buzón de voz','vm',db.ext.filter(e=>e.vm)],['Grupos de extensiones','rg',db.rg],['Colas','q',db.q],['IVR','ivr',db.ivr],['Condiciones horarias','tc',db.tc],['Anuncios','ann',db.ann]];let ok=!v||v==='hang'||v==='busy';
+  const g=G.filter(g=>g[2].length).map(([t,k,a])=>`<optgroup label="${t}">${a.map(x=>{const id=k+','+(k==='vm'?x.num:pk(k,x));if(id===v)ok=true;return `<option value="${h(id)}"${id===v?' selected':''}>${h((x.num?x.num+' ':'')+(x.nom||''))}</option>`;}).join('')}</optgroup>`).join('');
+  return `<select data-p="${p}" aria-label="${h(l)}"><option value="">-- Elige un destino --</option>${ok?'':`<option value="${h(v)}" selected>(destino eliminado)</option>`}${g}<optgroup label="Terminar llamada"><option value="hang"${v==='hang'?' selected':''}>Colgar</option><option value="busy"${v==='busy'?' selected':''}>Ocupado</option></optgroup></select>`;}
+const REC=(p,l)=>S(p,l,[['','Ninguno'],...db.rec.map(r=>[r.id,r.nom])]);
+const Q3=[['ringall','Sonar todos (ringall)']];
+const FORM={
+ext:()=>cam('Extensión del usuario',I('num','Extensión',6,'inputmode="numeric" maxlength="6"'))+cam('Nombre para mostrar',I('nom','Nombre'))+cam('CID saliente',I('cid','CID saliente',12),'Opcional. Si se deja vacío, manda el de la troncal.')+'<h4>Opciones del dispositivo</h4>'+cam('Contraseña (secret)',I('sec','Contraseña'))+'<h4>Buzón de voz</h4>'+cam('Estado',S('vm','Estado del buzón',[['false','Deshabilitado'],['true','Habilitado']]))+(String(dr.vm)==='true'?cam('Contraseña del buzón de voz',I('pin','PIN',6,'inputmode="numeric"'),'Solo números.')+cam('Dirección de email',I('mail','Email',18)):''),
+tr:()=>cam('Nombre de la línea troncal',I('nom','Nombre'))+cam('CallerID Saliente',I('cid','CID',12))+cam('Canales máximos',I('max','Canales máximos',4,'inputmode="numeric"'))+'<h4>Opciones salientes</h4>'+cam('Detalles del par',A('peer','Detalles del par',5))+'<h4>Registro</h4>'+cam('Cadena de registro',I('reg','Cadena de registro',26)),
+out:()=>cam('Nombre de Ruta',I('nom','Nombre'))+cam('Contraseña de la ruta',I('pass','Contraseña',8))+cam('Tipo de ruta',`<label class="ck">${K('emer','Emergencia')} Emergencia</label>`)+'<h4>Patrones de marcación a usar en esta Ruta</h4>'+`<div class="tw"><table><thead><tr><th>anteponer<th>prefijo<th>patrón de coincidencia<th></thead><tbody>${dr.pats.map((_,i)=>`<tr><td>${I(`pats.${i}.ant`,'Anteponer '+(i+1),5)}<td>${I(`pats.${i}.pfx`,'Prefijo '+(i+1),5)}<td>${I(`pats.${i}.pat`,'Patrón '+(i+1),14)}<td><button data-quita="pats.${i}" title="Quitar patrón" aria-label="Quitar patrón ${i+1}">✕</button>`).join('')}</tbody></table></div><button data-mas="pats">Añadir patrón</button><p class="nota">X: de 0 a 9 · Z: de 1 a 9 · N: de 2 a 9 · [1-5]: uno de esos · . (punto): una o más cifras</p>`+'<h4>Secuencia de troncal para rutas coincidentes</h4>'+[0,1,2].map(i=>cam(String(i),S('tr.'+i,'Troncal '+i,[['',''],...db.tr.map(t=>[t.id,t.nom])]))).join(''),
+in:()=>cam('Descripción',I('desc','Descripción'))+cam('Número DID',I('did','DID',12),'Vacío: cualquier número.')+cam('Número de Identificador CID',I('cid','CID',12),'Vacío: llame quien llame.')+'<h4>Establecer destino</h4>'+cam('Destino',D('dest','Destino')),
+tg:()=>cam('Descripción',I('nom','Descripción'))+dr.h.map((_,i)=>`<fieldset><legend>Hora ${i+1}</legend>${cam('Hora de inicio / fin',`<input type="time" data-p="h.${i}.hi" aria-label="Hora de inicio ${i+1}" value="${dr.h[i].hi}"> <input type="time" data-p="h.${i}.hf" aria-label="Hora de fin ${i+1}" value="${dr.h[i].hf}">`)}${cam('Día de la semana de inicio / fin',S(`h.${i}.di`,'Día de inicio '+(i+1),[['','-'],...[1,2,3,4,5,6,0].map(d=>[d,DIAS[d]])])+' '+S(`h.${i}.df`,'Día de fin '+(i+1),[['','-'],...[1,2,3,4,5,6,0].map(d=>[d,DIAS[d]])]))}${cam('Día del mes de inicio / fin',S(`h.${i}.mi`,'Día del mes de inicio '+(i+1),[['','-'],...Array.from({length:31},(_,k)=>[k+1,k+1])])+' '+S(`h.${i}.mf`,'Día del mes de fin '+(i+1),[['','-'],...Array.from({length:31},(_,k)=>[k+1,k+1])]))}${cam('Mes de inicio / fin',S(`h.${i}.ei`,'Mes de inicio '+(i+1),[['','-'],...MESES.map((m,k)=>[k,m])])+' '+S(`h.${i}.ef`,'Mes de fin '+(i+1),[['','-'],...MESES.map((m,k)=>[k,m])]))}${dr.h.length>1?`<button data-quita="h.${i}">Quitar</button>`:''}</fieldset>`).join('')+'<button data-mas="h">Nueva hora</button><p class="nota">Lo que se deja en «-» vale para todos. El minuto de fin también cuenta como dentro del horario.</p>',
+tc:()=>cam('Nombre de la condición horaria',I('nom','Nombre'))+cam('Grupo horario',S('tg','Grupo horario',[['','-- Seleccione un grupo --'],...db.tg.map(t=>[t.id,t.nom])]))+cam('Destino si la hora coincide',D('si','Destino si coincide'))+cam('Destino si la hora no coincide',D('no','Destino si no coincide')),
+rg:()=>cam('Número del grupo de extensiones',I('num','Número',6,'inputmode="numeric"'))+cam('Descripción',I('nom','Descripción'))+cam('Estrategia de Timbrado',S('est','Estrategia',[...Q3,['hunt','Por turno (hunt)']]))+cam('Tiempo Timbre (s)',I('t','Tiempo',4,'inputmode="numeric"'))+cam('Lista de extensiones',A('ag','Lista de extensiones',4),'Una por línea.')+cam('Destino si no hay respuesta',D('dest','Destino')),
+q:()=>cam('Número de cola',I('num','Número',6,'inputmode="numeric"'))+cam('Nombre de la cola',I('nom','Nombre'))+cam('Agentes fijos',A('ag','Agentes fijos',4),'Una extensión por línea.')+cam('Anuncio de entrada',REC('rec','Anuncio de entrada'))+cam('Estrategia de Timbrado',S('est','Estrategia',[...Q3,['rrmemory','Con memoria (rrmemory)'],['linear','Lineal (linear)'],['random','Aleatorio (random)']]))+cam('Tiempo de espera de agente (s)',I('to','Tiempo de agente',4,'inputmode="numeric"'))+cam('Tiempo máximo de espera (s)',I('max','Espera máxima',4,'inputmode="numeric"'),'0: sin límite.')+cam('Destino en caso de fallo',D('dest','Destino')),
+ivr:()=>cam('Nombre',I('nom','Nombre'))+cam('Descripción',I('desc','Descripción'))+'<h4>Opciones de IVR (DTMF)</h4>'+cam('Anuncio',REC('rec','Anuncio'))+cam('Marcado Directo',S('dir','Marcado directo',[['false','Deshabilitado'],['true','Extensiones']]))+cam('Tiempo de espera (s)',I('to','Tiempo de espera',4,'inputmode="numeric"'))+cam('Reintentos Inválidos',S('rei','Reintentos inválidos',[0,1,2,3,4,5].map(n=>[n,n])))+cam('Destino Inválido',D('idest','Destino inválido'))+cam('Reintentos Tiempo Excedido',S('ret','Reintentos tiempo excedido',[0,1,2,3,4,5].map(n=>[n,n])))+cam('Destino Tiempo Excedido',D('tdest','Destino tiempo excedido'))+`<h4>Entradas del IVR</h4><div class="tw"><table><thead><tr><th>Opción<th>Destino<th></thead><tbody>${dr.ent.map((_,i)=>`<tr><td>${I(`ent.${i}.k`,'Opción '+(i+1),4)}<td>${D(`ent.${i}.dest`,'Destino de la opción '+(i+1))}<td><button data-quita="ent.${i}" title="Quitar opción" aria-label="Quitar opción ${i+1}">✕</button>`).join('')}</tbody></table></div><button data-mas="ent">Añadir Opción</button>`,
+ann:()=>cam('Descripción',I('nom','Descripción'))+cam('Grabación',REC('rec','Grabación'))+cam('Destino tras la reproducción',D('dest','Destino')),
+bl:()=>cam('Número',I('num','Número',12,'inputmode="numeric"'))+cam('Descripción',I('desc','Descripción')),
+rec:()=>cam('Nombre',I('nom','Nombre'))+cam('Mensaje',A('txt','Mensaje',4),'En la real se graba con *77 desde un teléfono o se sube un archivo. Aquí se escribe y, con el sonido activado, el simulador lo lee.')
+};
+const FC=[['Buzón de voz propio','*97'],['Buzón de otra extensión','*98 + ext.'],['Activar «no molestar»','*78'],['Desactivar «no molestar»','*79'],['Cambiar «no molestar»','*76'],['Desviar todas las llamadas','*72 + ext.'],['Anular el desvío','*73'],['Capturar una extensión','** + ext.'],['Capturar cualquier llamada','*8'],['Añadir a la lista de bloqueo','*30 + número'],['Quitar de la lista de bloqueo','*31 + número'],['Prueba de eco','*43'],['Decir mi extensión','*65'],['Decir la hora','*60'],['Simular una llamada entrante','7777'],['Transferencia ciega','## (botón Transferir)']];
+const COL={ext:[['Extensión',x=>x.num],['Nombre',x=>x.nom],['Buzón',x=>x.vm?'Sí':'No'],['Teléfono',x=>devDe(cfg,rt,x.num)>=0?'<span class="bien">Registrado</span>':'<span class="mal">Sin registrar</span>']],
+tr:[['Nombre',x=>x.nom],['Servidor',x=>kv(x).host||''],['Canales',x=>x.max||'Sin límite'],['Estado',x=>{const t=de(cfg,'tr',x.id);if(!t)return 'Pendiente de aplicar';const e=troncal(t);const s=e.host&&!PROV.some(p=>p.host===e.host)?'El servidor no existe':caida[e.peer?.id]?'No responde':e.reg?'':!t.reg?'Sin cadena de registro':'Registro rechazado';const o=e.peer?'':'Datos del par rechazados';return s||o?`<span class="mal">${[s,o].filter(Boolean).join('. ')}</span>`:'<span class="bien">Registrada</span>';}]],
+out:[['Nombre',x=>x.nom],['Patrones',x=>x.pats.map(p=>(p.ant?p.ant+'+':'')+(p.pfx?p.pfx+'|':'')+p.pat).filter(Boolean).join(', ')],['Troncales',x=>x.tr.filter(Boolean).map(i=>de(db,'tr',i)?.nom||'(eliminada)').join(' → ')],['',x=>[x.emer&&'Emergencia',x.pass&&'Con contraseña'].filter(Boolean).join('. ')]],
+in:[['Descripción',x=>x.desc],['DID',x=>x.did||'cualquiera'],['CID',x=>x.cid||'cualquiera'],['Destino',x=>nomDest(db,x.dest)]],tg:[['Descripción',x=>x.nom],['Horas',x=>x.h.map(q=>`${q.hi||'*'}-${q.hf||'*'} ${q.di===''?'todos los días':DIAS[q.di]+(q.df!==''&&q.df!==q.di?' a '+DIAS[q.df]:'')}`).join(' · ')]],
+tc:[['Nombre',x=>x.nom],['Grupo horario',x=>de(db,'tg',x.tg)?.nom||'(sin grupo)'],['Coincide',x=>nomDest(db,x.si)],['No coincide',x=>nomDest(db,x.no)]],rg:[['Número',x=>x.num],['Descripción',x=>x.nom],['Extensiones',x=>lista(x.ag).join(', ')],['Sin respuesta',x=>nomDest(db,x.dest)]],q:[['Número',x=>x.num],['Nombre',x=>x.nom],['Agentes',x=>lista(x.ag).join(', ')],['Estrategia',x=>x.est]],
+ivr:[['Nombre',x=>x.nom],['Opciones',x=>x.ent.filter(e=>e.k!=='').map(e=>`${e.k}: ${nomDest(db,e.dest)}`).join(' · ')]],ann:[['Descripción',x=>x.nom],['Grabación',x=>de(db,'rec',x.rec)?.nom||'Ninguna'],['Después',x=>nomDest(db,x.dest)]],bl:[['Número',x=>x.num],['Descripción',x=>x.desc]],rec:[['Nombre',x=>x.nom],['Mensaje',x=>x.txt]]};
+const HTM={ext:3,tr:3};
+function pintaConsola(){
+  $('#menu').innerHTML=MENU.map(([t,s])=>`<div class="mg"><span>${t}</span>${s.map(([k,x])=>`<button data-sec="${k}"${k===sec?' aria-current="page"':''}>${x}</button>`).join('')}</div>`).join('');
+  const tit=MENU.flatMap(m=>m[1]).find(x=>x[0]===sec)[1];let s=`<h3>${tit}</h3>`;
+  if(sec==='fc')s+=`<div class="tw"><table><thead><tr><th>Función<th>Código</thead><tbody>${FC.map(f=>`<tr><td>${f[0]}<td><kbd>${f[1]}</kbd>`).join('')}</tbody></table></div>`;
+  else if(sec==='cdr')s+=rt.cdr.length?`<div class="tw"><table><thead><tr><th>Fecha<th>Origen<th>Destino<th>Duración<th>Estado</thead><tbody>${rt.cdr.map(r=>`<tr><td>${h(r.h)}<td>${h(r.de)}<td>${h(r.a)}<td>${r.dur} s<td>${r.e}`).join('')}</tbody></table></div>`:'<p>Todavía no hay llamadas.</p>';
+  else if(dr)s=`<h3>${edId===null?'Añadir':'Modificar'} ${SING[sec]}</h3><div id="form">${FORM[sec]()}</div><p class="acc"><button class="prim" id="enviar">Enviar</button><button id="volver">Volver a la lista</button>${edId===null?'':'<button id="eliminar">Eliminar</button>'}</p>`;
+  else{const a=db[sec],o=sec==='out';s+=`<p><button class="prim" id="anadir">Añadir ${SING[sec]}</button></p>`+(a.length?`<div class="tw"><table><thead><tr>${o?'<th>Orden':''}${COL[sec].map(c=>`<th>${c[0]}`).join('')}<th></thead><tbody>${a.map((x,i)=>`<tr>${o?`<td class="nw">${i+1} <button data-sube="${i}" title="Subir" aria-label="Subir ${h(x.nom)}"${i?'':' disabled'}>↑</button>`:''}${COL[sec].map((c,j)=>`<td>${HTM[sec]===j?c[1](x):h(c[1](x))}`).join('')}<td><button data-edita="${h(pk(sec,x))}" aria-label="Modificar ${h(x.nom||x.desc||x.num)}">Modificar</button>`).join('')}</tbody></table></div>`:'<p class="nota">Todavía no hay nada aquí.</p>')+(o&&a.length>1?'<p class="nota">Se usa la primera ruta que coincide con el número marcado.</p>':'');}
+  $('#pantalla').innerHTML=s;pintaBarra();
+}
+function pintaBarra(){const s=sucio();$('#aplicar').disabled=!s;$('#aplicar').className='prim'+(s?' pend':'');$('#estadoC').textContent=aviso||(s?'Hay cambios enviados sin aplicar: Asterisk aún no los conoce.':'Asterisk tiene todos los cambios.');$('#estadoC').className=aviso?'mal':s?'ojo':'';}
+function valida(){const N=dr.num!==undefined?String(dr.num).trim():null;
+  if(N!==null){dr.num=N;if(!/^\d+$/.test(N))return 'El número solo puede llevar cifras.';if(sec!=='bl'){const u=['ext','q','rg'].flatMap(k=>db[k].map(x=>[k,x.num])).some(([k,n])=>n===N&&!(k===sec&&n===String(edId)));if(u)return `El ${N} ya está en uso.`;}}
+  if(sec==='in'){dr.did=dr.did.trim();dr.cid=dr.cid.trim();if(db.in.some(x=>x.id!==edId&&x.did===dr.did&&x.cid===dr.cid))return 'Ya existe una ruta con ese DID y ese CID.';}
+  else if(sec!=='bl'&&!String(dr.nom).trim())return 'Falta el nombre.';
+  if(sec==='ext'){if(!dr.sec)return 'Falta la contraseña del dispositivo.';if(dr.vm&&!/^\d+$/.test(dr.pin))return 'La contraseña del buzón solo puede llevar números.';}
+  if(sec==='out'){dr.pats=dr.pats.filter(p=>p.pat||p.pfx);if(!dr.pats.length){dr.pats=[{ant:'',pfx:'',pat:''}];return 'Falta al menos un patrón de marcación.';}for(const p of dr.pats)if(!patRe(p.pfx+p.pat)||/[^\d]/.test(p.ant))return `Patrón no válido: ${p.pfx}${p.pat}`;}
+  if(sec==='ivr'){const k=dr.ent.map(e=>e.k.trim()).filter(Boolean);dr.ent.forEach(e=>e.k=e.k.trim());if(k.some(q=>!/^[\d*#]+$/.test(q)))return 'Las opciones del IVR son cifras, * o #.';if(new Set(k).size!==k.length)return 'Hay una opción repetida.';}
+  if(sec==='tc'&&!dr.tg)return 'Falta el grupo horario.';if(sec==='bl'&&db.bl.some(b=>b.num===dr.num&&b.id!==edId))return 'Ese número ya está en la lista.';return '';}
+function enviar(){aviso=valida();if(aviso){pintaBarra();return;}const a=db[sec];if(sec==='ivr')dr.ent=dr.ent.filter(e=>e.k!=='');
+  if(edId===null){if(!['ext','q','rg'].includes(sec))dr.id=sig(a);a.push(dr);}else{const i=a.findIndex(x=>String(pk(sec,x))===String(edId));const v=pk(sec,a[i]),n=pk(sec,dr);a[i]=dr;if(v!==n){const m=s=>typeof s==='string'?s.replace(new RegExp('^('+(sec==='ext'?'ext|vm':sec)+'),'+v+'$'),'$1,'+n):s;db.in.forEach(x=>x.dest=m(x.dest));db.ann.forEach(x=>x.dest=m(x.dest));db.q.forEach(x=>x.dest=m(x.dest));db.rg.forEach(x=>x.dest=m(x.dest));db.tc.forEach(x=>{x.si=m(x.si);x.no=m(x.no);});db.ivr.forEach(x=>{x.idest=m(x.idest);x.tdest=m(x.tdest);x.ent.forEach(e=>e.dest=m(e.dest));});}}
+  if(['ext','q','rg'].includes(sec))a.sort((x,y)=>x.num-y.num);dr=null;edId=null;guarda();pintaConsola();}
+function aplicar(){cfg=clone(db);aviso='';apunta('Cambios aplicados: Asterisk recarga la configuración.','bien');X6.forEach(i=>{const c=laCall(ph[i].call);if(c&&!num(i))cuelga(i);});guarda();pintaConsola();pintaTaller();}
+
+// ===== Taller =====
+const ESTC={ini:'…',ann:'Suena un anuncio',ivr:'En el IVR',cola:'En la cola',rg:'Suena un grupo',ring:'Sonando',vm:'Dejando un mensaje',habla:'En conversación'};
+function estado(i){const p=ph[i],e=regDev(cfg,rt.dev[i]),c=laCall(p.call);if(p.st==='idle'){if(e)return ['mal',e];const s=suena(i);if(s)return ['suena','Suena: '+quien(s.a)];return ['bien',p.msg||'Registrado'];}
+  if(p.st==='pin')return ['off','PIN del buzón y #'];if(p.st==='pw')return ['off','Contraseña de la ruta y #'];if(!c)return ['',''];if(c.st==='eco')return ['off','Prueba de eco'];if(c.st==='habla')return ['bien','Habla con '+quien(otro(c,i))];return ['off',ESTC[c.st]+'…'];}
+let ant={};function html(id,s){if(ant[id]!==s){ant[id]=s;const e=$(id),a=document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.f;e.innerHTML=s;if(a){const n=e.querySelector(`[data-f="${a}"]`);if(n)n.focus();}}}
+function pintaTaller(){
+  if(document.activeElement!==$('#hora'))$('#hora').value=hora();$('#dia').value=reloj.d;
+  html('#telefonos',X6.map(i=>{const [k,t]=estado(i),x=rt.dev[i].user.trim(),m=!averia&&num(i)?[rt.dnd[x]&&'no molestar',rt.cf[x]&&'desvío a '+rt.cf[x],(rt.vm[x]||[]).some(m=>!m.l)&&'mensaje nuevo'].filter(Boolean).join(', '):'';return `<button class="tel ${k}${i===sel?' sel':''}" data-tel="${i}" data-f="t${i}" aria-pressed="${i===sel}"><b>${h(x)}</b> <span>${LUG()[i]}</span><small>${h(t)}${m?' · '+m:''}</small></button>`;}).join(''));
+  const p=ph[sel],[k,t]=estado(sel),d=rt.dev[sel],c=laCall(p.call),s=suena(sel),on=p.st!=='idle';
+  html('#aparato',`<div class="tabs2"><button data-ver="tel" data-f="v1" aria-pressed="${ver==='tel'}">Teléfono</button><button data-ver="sip" data-f="v2" aria-pressed="${ver==='sip'}">Cuenta SIP</button></div>`+(ver==='sip'?`<div class="sip"><p class="nota">${LUG()[sel]}</p><label>Servidor<input type="text" id="srv" value="${h(d.srv)}" autocomplete="off"></label><label>Usuario (extensión)<input type="text" id="usr" value="${h(d.user)}" autocomplete="off"></label><label>Contraseña<input type="text" id="pas" value="${h(d.pass)}" autocomplete="off"></label><button class="prim" id="registrar">Registrar</button><p class="${k==='mal'?'mal':'nota'}" role="status">${h(k==='mal'?t:'Registrado en '+IP)}</p></div>`
+  :`<div class="lcd ${k}"><small>${h(LUG()[sel])}${num(sel)?' · '+num(sel):''}</small><b>${p.st==='pin'||p.st==='pw'?'•'.repeat(p.buf.length):h(p.buf)}&nbsp;</b><span>${h(t)}</span></div><div class="gancho">${s?'<button class="descolgar" data-cont data-f="g">Contestar</button>':on?'<button class="colgar" data-cuelga data-f="g">Colgar</button>':`<button class="descolgar" data-llama data-f="g"${p.buf?'':' disabled'}>Llamar</button>`}${c&&c.st==='habla'?`<button data-trans data-f="x"${p.buf?'':' disabled'}>Transferir</button>`:`<button data-borra data-f="b"${p.buf?'':' disabled'}>Borrar</button>`}</div><div class="teclas">${[...'123456789*0#'].map(q=>`<button data-k="${q}" data-f="k${q}">${q}</button>`).join('')}</div>`));
+  const DD=dids();html('#calle',calle.map((q,s)=>{const c=calls.find(c=>c.a.s===s);if(!DD.includes(q.did))q.did=DD[0];return `<div class="lin"><label>Llama el <input type="text" data-cid="${s}" data-f="c${s}" value="${h(q.cid)}" inputmode="tel" style="width:7.2em"${c?' disabled':''}></label> <label>al <select data-did="${s}" data-f="d${s}"${c?' disabled':''}>${opt(q.did,DD.map(x=>[x,x]))}</select></label> <button data-calle="${s}" data-f="l${s}">${c?'Colgar':'Llamar'}</button><span>${c?h(ESTC[c.st]||'')+(c.txt&&(c.st==='ivr'||c.st==='ann')?`: «${h(c.txt)}»`:''):h(q.msg||'Libre')}</span>${c&&c.st==='ivr'?`<div class="mini" aria-label="Teclado de quien llama">${[...'1234567890*#'].map(k=>`<button data-ck="${s}${k}" data-f="ck${s}${k}">${k}</button>`).join('')}</div>`:''}</div>`;}).join('')+`<div class="lin"><b>Proveedores</b><br>${[...new Set(averia?['Vozfácil']:['Vozfácil','Mobitel'])].map(n=>`<label class="ck"><input type="checkbox" data-caida="${n}" data-f="p${n}"${caida[n]?' checked':''}> ${n}, caído</label>`).join(' ')}</div>`);
+  html('#registro',log.map(q=>`<li class="${q.k}"><time>${q.h}</time> ${h(q.t)}</li>`).join('')||'<li>Aquí verás el camino que sigue cada llamada.</li>');
+}
+// ===== Encargos =====
+function pintaTrabajo(){
+  const lis=(a,t)=>`<h3>${t}</h3><ul class="lista">${a.map(e=>`<li><button data-tr="${e.id}"${trabajo===e.id?' aria-current="true"':''}><b>${hechos[e.id]?'✓':e.id}</b> ${h(e.tit)}</button></li>`).join('')}</ul>`;
+  $('#listas').innerHTML=lis(ENCARGOS,'Encargos')+lis(AVERIAS,'Averías');const E=ENCARGOS.find(e=>e.id===trabajo),Q=AVERIAS.find(a=>a.id===trabajo);let s='';
+  const doc=(t,a,o)=>`<details${o?' open':''}><summary>${t}</summary><ul>${a.map(r=>`<li>${r}</li>`).join('')}</ul></details>`;
+  if(E)s=`<h2>${E.id}. ${E.tit}</h2><p>${E.txt}</p><ul>${E.req.map(r=>`<li>${r}</li>`).join('')}</ul>${doc('Documentación',DOCM,E.id==='I2')}<p><button class="prim" id="comprobar">Comprobar encargo</button></p>`;
+  if(Q)s=`<h2>${Q.id}. ${Q.tit}</h2><p class="nota">Cliente: Ferretería Roble</p><p class="cita">${Q.sint}</p>${doc('Así debería funcionar la centralita',DOCR,averia===Q.id)}${averia===Q.id?'<p>Reproduce el fallo, sigue la llamada en el registro, repáralo y comprueba.</p><button class="prim" id="comprobar">Comprobar reparación</button>':'<p>Al empezar se carga la centralita del cliente. La tuya queda guardada y vuelve al salir.</p><button class="prim" id="empieza">Atender la avería</button>'}`;
+  if(ultRes)s+=`<div id="res" role="status">${ultRes}</div>`;$('#trabajo').innerHTML=s;$('#bandera').hidden=!averia;
+  $('#progreso').textContent=`${ENCARGOS.filter(e=>hechos[e.id]).length} de ${ENCARGOS.length} encargos · ${AVERIAS.filter(e=>hechos[e.id]).length} de ${AVERIAS.length} averías`;}
+function comprobar(){
+  if(dr||sucio()){ultRes=`<p class="mal">${dr?'Tienes un formulario abierto. Pulsa «Enviar» o vuelve a la lista':'Hay cambios sin aplicar. Pulsa «Aplicar Cambios»'} y comprueba otra vez.</p>`;pintaTrabajo();return;}
+  intentos[trabajo]=(intentos[trabajo]||0)+1;let ok;
+  if(averia){ok=sana(cfg,rt);ultRes=ok?'<p class="bien"><b>Avería resuelta.</b> El resto de la centralita sigue como dice la documentación. Anota la causa en tu parte de trabajo.</p>':'<p class="mal"><b>Todavía hay algo distinto de la documentación.</b> Sigue la llamada paso a paso en el registro. Si has cambiado algo más por el camino, también cuenta.</p>';}
+  else{const r=ENCARGOS.find(e=>e.id===trabajo).chk(cfg,rt,logros);ok=r.every(q=>q.ok);ultRes=`<p class="${ok?'bien':'mal'}"><b>${ok?'Encargo terminado.':`${r.filter(q=>q.ok).length} de ${r.length} condiciones cumplidas.`}</b></p><ul class="chk">${r.map(q=>`<li class="${q.ok?'bien':'mal'}">${q.ok?'✓':'✗'} ${q.txt}${q.ok?'':`<small>${q.pista}</small>`}</li>`).join('')}</ul>`;}
+  if(ok&&!hechos[trabajo])hechos[trabajo]={f:new Date().toLocaleString('es-ES'),n:intentos[trabajo]};guarda();pintaTrabajo();$('#res').scrollIntoView({block:'nearest'});}
+function cambia(){limpia();dr=null;edId=null;aviso='';log=[];ultRes=null;caida={};calle.forEach(q=>q.msg='');}
+function entraAveria(){if(!averia)guardado={db:clone(db),cfg:clone(cfg),rt:clone(rt)};averia=trabajo;db=cfgRoble();rt=rtRoble();AVERIAS.find(a=>a.id===averia).mete(db,rt);cfg=clone(db);cambia();reloj={d:3,m:600,s:0};}
+function saleAveria(){if(!averia)return;({db,cfg,rt}=guardado);averia=null;guardado=null;cambia();}
+function pintaTodo(){pintaConsola();pintaTaller();pintaTrabajo();}
+function baja(n,t,m){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:m}));a.download=n;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+const fich=()=>(alumno.nom||'alumno').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'_');
+function informe(){const f=a=>a.map(e=>`<tr><td>${e.id}</td><td>${h(e.tit)}</td><td>${hechos[e.id]?'Superado':'Pendiente'}</td><td>${hechos[e.id]?h(hechos[e.id].f):'—'}</td><td>${hechos[e.id]?hechos[e.id].n:intentos[e.id]||0}</td></tr>`).join('');
+  baja(`Informe_Issabel_${fich()}.html`,`<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Informe de prácticas</title><style>body{font:16px system-ui;max-width:46rem;margin:2rem auto;padding:0 1rem}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:.4rem;text-align:left}</style><h1>Informe de prácticas: Issabel</h1><p>Nombre: <b>${h(alumno.nom||'(sin rellenar)')}</b><br>Grupo: <b>${h(alumno.grupo||'(sin rellenar)')}</b><br>Fecha: ${new Date().toLocaleString('es-ES')}</p><table><tr><th>Nº<th>Trabajo<th>Estado<th>Superado el<th>Intentos</tr>${f(ENCARGOS)}${f(AVERIAS)}</table></html>`,'text/html');}
+function abre(k,id){sec=k;aviso='';edId=id;dr=id===null?NUEVO[k]():clone(db[k].find(x=>String(pk(k,x))===String(id)));if(id!==null&&!['ext','q','rg'].includes(k))edId=dr.id;pintaConsola();}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,p=ph[sel];
+  if(d.sec){sec=d.sec;dr=null;edId=null;aviso='';return pintaConsola();}
+  if(b.id==='anadir')return abre(sec,null);if(d.edita)return abre(sec,d.edita);if(b.id==='volver'){dr=null;edId=null;aviso='';return pintaConsola();}
+  if(b.id==='enviar')return enviar();if(b.id==='eliminar'){db[sec]=db[sec].filter(x=>String(pk(sec,x))!==String(edId));dr=null;edId=null;guarda();return pintaConsola();}
+  if(b.id==='aplicar')return aplicar();
+  if(d.sube){const i=+d.sube,a=db.out;[a[i-1],a[i]]=[a[i],a[i-1]];guarda();return pintaConsola();}
+  if(d.mas){dr[d.mas].push(d.mas==='h'?hora0():d.mas==='pats'?{ant:'',pfx:'',pat:''}:{k:'',dest:''});pintaConsola();const n=[...document.querySelectorAll(`[data-p^="${d.mas}.${dr[d.mas].length-1}."]`)].at(d.mas==='pats'?2:0);if(n)n.focus();return;}
+  if(d.quita){const [k,i]=d.quita.split('.');dr[k].splice(+i,1);if(!dr[k].length&&k!=='ent')dr[k].push(k==='h'?hora0():{ant:'',pfx:'',pat:''});return pintaConsola();}
+  if(d.tr){if(averia&&d.tr!==averia)saleAveria();trabajo=d.tr;ultRes=null;return pintaTodo();}
+  if(b.id==='comprobar')return comprobar();if(b.id==='empieza'){entraAveria();return pintaTodo();}if(b.id==='salir'){saleAveria();return pintaTodo();}if(b.id==='informe')return informe();
+  if(b.id==='exporta')return baja(`Config_Issabel_${fich()}.json`,JSON.stringify({sim:'issabel',db,dev:rt.dev}),'application/json');if(b.id==='importa')return $('#fich').click();
+  if(b.id==='nuevo'){if(confirm('Se borra TODO en este navegador: configuración, progreso y nombre. Úsalo al cambiar de alumno. ¿Continuar?')){averia=null;db=cfgVacia();cfg=cfgVacia();rt=rtNuevo();logros.clear();hechos={};intentos={};alumno={nom:'',grupo:''};$('#nom').value=$('#grupo').value='';trabajo='I1';cambia();guarda();pintaTodo();}return;}
+  if(d.tel!==undefined){sel=+d.tel;if(ver==='sip'&&!regDev(cfg,rt.dev[sel])&&suena(sel))ver='tel';}else if(d.ver)ver=d.ver;
+  else if(b.id==='registrar'){const v=rt.dev[sel];Object.assign(v,{srv:$('#srv').value.trim(),user:$('#usr').value.trim(),pass:$('#pas').value.trim(),on:true});if(p.call)cuelga(sel);p.msg='';const er=regDev(cfg,v);apunta(`${LUG()[sel]}, registro de ${v.user||'(vacío)'}: ${er||'correcto'}.`,er?'mal':'bien');ant['#aparato']='';guarda();if(sec==='ext'&&!dr)pintaConsola();}
+  else if('cont' in d)contesta(sel);else if('cuelga' in d)cuelga(sel);else if('llama' in d)marca(sel);else if('trans' in d)transf(sel);else if('borra' in d)p.buf=p.buf.slice(0,-1);else if(d.k)tecla(sel,d.k);
+  else if(d.calle){const s=+d.calle,c=calls.find(c=>c.a.s===s);if(c){apunta(`${c.de} cuelga.`);cierra(c);}else entra(s,calle[s].cid.replace(/\D/g,'')||'anonimo',calle[s].did);}
+  else if(d.ck){const c=calls.find(c=>c.a.s===+d.ck[0]);if(c)teclaIVR(c,d.ck[1]);}else if(b.id==='mas10')for(let i=0;i<10;i++)segundo();
+  if(sec==='cdr')pintaConsola();pintaTaller();});
+function cambiaCampo(e){const t=e.target,p=t.dataset&&t.dataset.p;
+  if(p&&dr){const k=p.split('.'),u=k.pop(),o=k.reduce((q,z)=>q[z],dr);o[u]=t.type==='checkbox'?t.checked:t.value==='true'&&(u==='vm'||u==='dir')?true:t.value==='false'&&(u==='vm'||u==='dir')?false:t.value;aviso='';if(e.type==='change'&&u==='vm'){pintaConsola();$('[data-p="vm"]').focus();}else pintaBarra();return;}
+  if(t.dataset&&t.dataset.cid)calle[+t.dataset.cid].cid=t.value;if(t.dataset&&t.dataset.did)calle[+t.dataset.did].did=t.value;
+  if(t.id==='nom'||t.id==='grupo'){alumno[t.id]=t.value;guarda();}if(e.type!=='change')return;
+  if(t.dataset&&t.dataset.caida){caida[t.dataset.caida]=t.checked;apunta(`${t.dataset.caida}: ${t.checked?'servicio caído':'servicio recuperado'}.`);if(sec==='tr'&&!dr)pintaConsola();pintaTaller();}
+  if(t.id==='dia'){reloj.d=+t.value;pintaTaller();}if(t.id==='hora'&&t.value){reloj.m=hm(t.value);reloj.s=0;pintaTaller();}
+  if(t.id==='son'){sonido=t.checked;if(!sonido&&window.speechSynthesis)speechSynthesis.cancel();}
+  if(t.id==='fich'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const q=JSON.parse(r.result);if(q.sim!=='issabel'||Object.keys(cfgVacia()).some(k=>!Array.isArray(q.db[k])))throw 0;if(averia)saleAveria();db=q.db;cfg=clone(db);rt=rtNuevo();rt.dev=q.dev;cambia();guarda();pintaTodo();}catch(_){alert('Ese archivo no es una configuración de este simulador.');}};r.readAsText(t.files[0]);t.value='';}}
+document.addEventListener('input',cambiaCampo);document.addEventListener('change',cambiaCampo);
+document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey||ver!=='tel')return;if(/^[0-9*#]$/.test(e.key)){tecla(sel,e.key);pintaTaller();}});
+carga();$('#nom').value=alumno.nom;$('#grupo').value=alumno.grupo;$('#dia').innerHTML=DIAS.map((d,i)=>`<option value="${i}">${d[0].toUpperCase()+d.slice(1)}</option>`).join('');
+if(!window.SIN_RELOJ)setInterval(segundo,1000);pintaTodo();
+
+</script></body></html>
