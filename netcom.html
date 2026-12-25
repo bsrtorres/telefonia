@@ -31,9 +31,9 @@ header a{color:#fff}#hoja{padding-top:.7rem}#ref{grid-column:2}.guia{display:blo
 <header><a href="index.html">Inicio</a><h1>Simulador de centralita NETCOM Básica 4/8</h1><label>Nombre <input type="text" id="nom" autocomplete="off"></label><label>Grupo <input type="text" id="grupo" autocomplete="off"></label><button id="informe">Descargar informe</button><span id="progreso"></span></header>
 <div id="bandera" hidden><span>Estás en la central de la <b>Imprenta Delta</b>. Tu configuración de la academia está a salvo.</span><button id="salir">Volver a la mía</button></div>
 <main><section id="panelT" aria-label="Encargos y averías"><div id="listas"></div><div id="trabajo"></div></section>
-<section aria-label="Taller de pruebas"><div id="cab"><h2>Taller de pruebas</h2><span id="modo"></span><button id="puerta">Llamar a la puerta</button><button id="luz">Cortar la luz</button><button id="mas10">Avanzar 10 s</button><label><input type="checkbox" id="son"> Sonido</label></div>
+<section aria-label="Taller de pruebas"><div id="cab"><h2>Taller de pruebas</h2><span id="modo"></span><button id="puerta">Llamar a la puerta</button><button id="luz">Cortar la luz</button><button id="mas10">Avanzar 10 s</button><label><input type="checkbox" id="son"> Altavoces</label><input type="range" id="vol" min="5" max="100" value="70" aria-label="Volumen" style="width:6.5rem"></div>
 <div id="banco"><div id="telefonos"></div><div><div id="aparato"></div><div id="dicta"><label for="seq">Marcar una secuencia de una vez (R para la tecla R)</label><input type="text" id="seq" autocomplete="off"><button id="envia">Marcar</button></div></div><div><h3>Llamadas desde la calle</h3><div id="calle"></div><h3 style="margin-top:.8rem">Registro de la central</h3><ul id="registro"></ul></div></div></section>
-<section id="ref" aria-label="Documentación"><div class="tabs" role="tablist"><button role="tab" data-tab="ref">Códigos de programación</button><button role="tab" data-tab="ser">Códigos de servicio</button><button role="tab" data-tab="imp">Impresora</button></div><div id="hoja"></div></section></main>
+<section id="ref" aria-label="Documentación"><div class="tabs" role="tablist"><button role="tab" data-tab="ref">Códigos de programación</button><button role="tab" data-tab="ser">Códigos de servicio</button><button role="tab" data-tab="ton">Tonos</button><button role="tab" data-tab="imp">Impresora</button></div><div id="hoja"></div></section></main>
 <footer><p><button id="exporta">Guardar configuración en un archivo</button> <button id="importa">Abrir configuración</button> <button id="nuevo">Empezar de cero (otro alumno)</button><input type="file" id="fich" accept=".json" hidden></p><details><summary>En qué se diferencia de la central real</summary><p>Es un modelo didáctico basado en el Manual del Sistema de la NETCOM Básica 4/8, no un producto de Telefónica. Todos los teléfonos son convencionales, sin teclas de línea ni pilotos. La pantalla del teléfono, la guía de programación y el registro son ayudas: en la real solo se oyen tonos. Se supone instalado el módulo de operadora automática y una impresora. El manual no detalla algunos casos, como qué oye quien llama a una extensión con «no molestar» o cómo se combinan operadora y nocturno; ahí el simulador toma la opción más sencilla. Faltan la programación remota, la transferencia en líneas de otra PABX, la estadística de ocupación, el tarificador y las colisiones. Los números de los encargos son inventados.</p></details></footer>
 <script>
 // ===== Motor: reglas de la NETCOM Básica 4/8, según el Manual del Sistema (4EJ08123916) =====
@@ -285,14 +285,33 @@ function apunta(t,k=''){if(averia&&!ejDe(averia)&&k==='mal')t=t.split(':')[0].re
 const logro=x=>{if(!averia)logros.add(x);};
 function guarda(){try{const b=averia?guardado:{per,rt};localStorage.setItem(CLAVE,JSON.stringify({per:b.per,rt:b.rt,logros:[...logros],hechos,intentos,alumno}));}catch(e){}}
 function carga(){try{const d=JSON.parse(localStorage.getItem(CLAVE));if(d&&d.per){per=d.per;cfg=clone(per);rt=d.rt;logros=new Set(d.logros);hechos=d.hechos;intentos=d.intentos;alumno=d.alumno;}}catch(e){}}
-let ac=null;function pita(f,d,g=.05){if(!sonido)return;try{ac=ac||new AudioContext();const o=ac.createOscillator(),v=ac.createGain();o.frequency.value=f;v.gain.value=g;o.connect(v);v.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}}
+// ----- Altavoces: tonos y timbres. Frecuencias y cadencias aproximadas -----
+let muestra=0,sonAntes=false,ac=null,vol=.7,maes=null,colaT=0;const CAN={oreja:{k:''},timbre:{k:''}},MF={1:[697,1209],2:[697,1336],3:[697,1477],4:[770,1209],5:[770,1336],6:[770,1477],7:[852,1209],8:[852,1336],9:[852,1477],'*':[941,1209],0:[941,1336],'#':[941,1477]};
+function audio(){if(!sonido)return null;try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();maes=ac.createGain();maes.connect(ac.destination);}if(ac.state==='suspended')ac.resume();maes.gain.value=vol*vol;return ac;}catch(e){return null;}}
+function pulso(fs,t,d,g){const v=ac.createGain();v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.006);v.gain.setValueAtTime(g,t+d-.008);v.gain.linearRampToValueAtTime(0,t+d);v.connect(maes);fs.forEach(f=>{const o=ac.createOscillator();o.frequency.value=f;o.connect(v);o.start(t);o.stop(t+d);});}
+// Sonidos sueltos, en fila: así una secuencia marcada de golpe se oye cifra a cifra
+function fila(fs,d,g=.25,h=.05){if(!audio())return;const t=Math.max(ac.currentTime+.01,colaT);if(t-ac.currentTime>9)return;pulso(fs,t,d,g);colaT=t+d+h;}
+const mf=k=>MF[k]&&fila(MF[k],.09,.2,.04),bip=q=>{if(q==='Validación')fila([1000],.05,.15);if(q==='Confirmación')for(let i=0;i<3;i++)fila([900],.09,.25);if(q==='Falsa maniobra')for(let i=0;i<3;i++)fila([425],.18,.35,.09);};
+// Sonidos que se repiten: [frecuencias, volumen, encendido, apagado, encendido…]
+const PAT={interior:[[425],.12,60,0],entrecortado:[[425],.12,.5,.08],exterior:[[440],.12,60,0],llamada:[[425],.22,1.5,3],ocupado:[[425],.3,.2,.2],falsa:[[425],.3,.2,.2,.2,.6],
+  t_ext:[[440,480],.35,1.5,3],t_int:[[440,480],.35,.4,.2,.4,2],t_puerta:[[660,880],.3,.15,.1,.15,.1,.15,1.6],t_aviso:[[523,659],.3,.2,.2,.2,1.4],t_colect:[[440,480],.35,.2,.2]};
+function canal(c,k){const q=CAN[c];if(!audio()){k='';}if(q.k===k)return;q.k=k;clearTimeout(q.z);if(q.v){try{q.v.gain.cancelScheduledValues(0);q.v.gain.setTargetAtTime(0,ac.currentTime,.008);q.o.forEach(o=>o.stop(ac.currentTime+.06));}catch(e){}q.v=null;}if(!k)return;
+  const [fs,g,...p]=PAT[k],v=q.v=ac.createGain(),largo=60;v.gain.value=0;v.connect(maes);q.o=fs.map(f=>{const o=ac.createOscillator();o.frequency.value=f;o.connect(v);return o;});
+  let t=Math.max(ac.currentTime+.03,c==='oreja'?colaT:0);const f=t+largo;q.o.forEach(o=>{o.start(t);o.stop(f);});while(t<f)for(let i=0;i<p.length&&t<f;i+=2){v.gain.setValueAtTime(0,t);v.gain.linearRampToValueAtTime(g,t+.008);const e=Math.min(f,t+p[i]);v.gain.setValueAtTime(g,e-.008);v.gain.linearRampToValueAtTime(0,e);t=e+p[i+1];}
+  q.z=setTimeout(()=>{q.k='';suenanAltavoces();},largo*1000);}
+// Qué se oye en el auricular del teléfono elegido
+function tonoOido(){const x=enRos(sel),p=ph[x],c=laCall(p.call);if(p.st==='marca'){if(p.emer)return p.buf?'':'exterior';if(p.lin)return p.buf.length>(p.buf[0]==='0'?1:2)?'':'exterior';if(p.buf)return '';return rt.fwd[x]||rt.dnd[x]||rt.noc&&cfg.noc.includes(x)?'entrecortado':'interior';}
+  if(p.st==='prog')return prog&&!prog.buf&&prog.t<8?'interior':'';if(p.st==='llama')return c&&c.st!=='disa'?'llamada':'';if(p.st==='tono')return p.tono==='Ocupado'?'ocupado':p.tono==='Falsa maniobra'?'falsa':'';return '';}
+function tonoTimbre(){if(EXT.some(x=>ph[x].st==='idle'&&(ph[x].aviso||prog&&prog.x===x)))return 't_aviso';const c=calls.find(c=>c.rings&&c.rings.some(x=>ph[x].st==='idle'));return !c?'':c.a.puerta?'t_puerta':c.st==='colect'?'t_colect':c.ret?'t_aviso':c.a.l?'t_ext':'t_int';}
+function suenanAltavoces(){if(muestra)return;if(!window.AudioContext&&!window.webkitAudioContext)return;canal('oreja',sonido?tonoOido():'');canal('timbre',sonido?tonoTimbre():'');}
+function guardaSon(){try{localStorage.setItem('sim-netcom48-son',JSON.stringify({s:sonido,v:vol}));}catch(e){}}
 function habla(t){if(!sonido||!window.speechSynthesis||!t)return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';speechSynthesis.speak(u);}
 
 const laCall=id=>calls.find(c=>c.id===id),partes=c=>c.parts||[c.a,c.b].filter(Boolean);
 const suenaEn=x=>ph[x].st==='idle'&&calls.find(c=>c.rings&&c.rings.includes(x));
 const ocup=x=>ph[x].st!=='idle'||!!suenaEn(x)||(prog&&prog.x===x)||!vale(cfg,x);
 const lOcup=l=>ln[l].st!=='libre';
-function tono(x,t,o){Object.assign(ph[x],{st:'tono',tono:t,buf:'',t:0,ocup:o||null,r:false,call:null});pita(t==='Confirmación'?900:300,.3);}
+function tono(x,t,o){Object.assign(ph[x],{st:'tono',tono:t,buf:'',t:0,ocup:o||null,r:false,call:null});if(x===enRos(sel)&&t==='Confirmación')bip(t);}
 function err(x,w){apunta(`${x}: ${w}.`,'mal');const p=ph[x],c=laCall(p.call);if(c){if(p.held)acaba(c,x);else p.held=c.id;}suelta(x);tono(x,'Falsa maniobra');}
 function suelta(x){const p=ph[x];if(p.lin){ln[p.lin]={st:'libre',c:null,buf:''};p.lin=null;}}
 function nueva(o){const c={id:nid++,t:0,rings:null,...o};calls.push(c);return c;}
@@ -378,7 +397,7 @@ function codR(x){
 }
 function err2(x,w){apunta(`${x}: ${w}.`,'mal');vuelve(x);}
 function tecla(x,k){
-  const p=ph[x];pita(770,.08);p.t=0;
+  const p=ph[x];mf(k);p.t=0;
   if(p.st==='prog'){tProg(x,k);return;}
   if(p.st==='grabM'){if(/\d/.test(k)&&p.buf.length<22)p.buf+=k;return;}
   if(p.st==='tono'&&p.ocup){p.buf+=k;const o=p.ocup;
@@ -453,10 +472,10 @@ function tProg(x,k){
   const P=prog;P.t=0;
   if(!P.buf)P.ult='';
   const cod=P.buf.slice(0,2);if(k==='#'&&!['35','36','37'].includes(cod)){P.buf='';P.tono='Invitación a marcar';P.d='Parámetro abandonado.';return;}
-  P.buf+=k;const r=parseProg(P.buf);P.d=r.d||'';P.tono=r.tv?'Validación':'';
-  if(r.e==='mal'){P.d=r.d;P.tono='Falsa maniobra';apunta(`Programación ${P.buf}: ${r.d}.`);P.ult=P.buf;P.buf='';pita(300,.3);return;}
-  if(r.e==='ok'){const w=r.f(P.tmp);P.ult=P.buf;P.buf='';if(typeof w==='string'&&w.includes(' ')){P.tono='Falsa maniobra';P.d+=': '+w+'.';apunta(P.d);return;}P.suc=true;P.tono='Confirmación';apunta(r.d+'.','bien');pita(900,.2);return;}
-  if(r.e==='fn'){P.ult=P.buf;P.buf='';P.tono='Confirmación';pita(900,.2);const f=r.k;
+  P.buf+=k;const r=parseProg(P.buf);P.d=r.d||'';P.tono=r.tv?'Validación':'';if(r.tv)bip('Validación');
+  if(r.e==='mal'){P.d=r.d;P.tono='Falsa maniobra';apunta(`Programación ${P.buf}: ${r.d}.`);P.ult=P.buf;P.buf='';bip('Falsa maniobra');return;}
+  if(r.e==='ok'){const w=r.f(P.tmp);P.ult=P.buf;P.buf='';if(typeof w==='string'&&w.includes(' ')){P.tono='Falsa maniobra';P.d+=': '+w+'.';apunta(P.d);return;}P.suc=true;P.tono='Confirmación';apunta(r.d+'.','bien');bip('Confirmación');return;}
+  if(r.e==='fn'){P.ult=P.buf;P.buf='';P.tono='Confirmación';bip('Confirmación');const f=r.k;
     if(f==='81'){P.tmp=cfgFabrica();P.suc=true;P.d='Programación automática: datos de fábrica en la memoria temporal.';}
     if(f==='82'){P.tmp=clone(per);P.suc=false;P.d='Recuperados los datos permanentes.';}
     if(f==='87'){papel=listado(P.tmp);logro('print');tab='imp';pintaTabs();P.d='Parámetros impresos.'+(P.suc?' Ojo: hay cambios sin grabar.':'');}
@@ -477,7 +496,6 @@ function segundo(){
   if(prog){prog.t++;if(prog.t>=240){apunta('4 minutos sin marcar: la central sale de programación y se pierde lo no grabado.','mal');finProg(false);}}
   if(salida&&!calls.length)activa();
   calls.slice().forEach(c=>{if(!calls.includes(c))return;c.t++;
-    if(c.rings&&c.rings.some(x=>ph[x].st==='idle'))pita(425,.5,.04);
     if(c.st==='disa'){if(c.fax&&c.t>=3){aFax(c);return;}if(!cfg.opera&&c.t>=4){normal(c);return;}if(c.t>=c.dur+5){apunta('Quien llama no marca nada.');normal(c);}return;}
     if(c.st==='colect'&&c.t===10){c.rings=null;if(!c.si.length){acaba(c,null,'Falsa maniobra');}else{ph[c.a.x].st='habla';logro('colect');apunta(`Llamada colectiva: ${c.a.x} habla y escuchan ${c.si.join(', ')}.`,'bien');}return;}
     if(c.st==='espera'){if(c.t>=30){calls=calls.filter(k=>k!==c);tono(c.a.x,'Falsa maniobra');apunta('Nadie atiende el aviso de llamada en espera.');}return;}
@@ -492,7 +510,7 @@ function segundo(){
     else if(c.t>=30){apunta(`${c.a.x}: 30 segundos sin respuesta.`);acaba(c,null,'Falsa maniobra');}
   });
   EXT.forEach(x=>{const p=ph[x];
-    if(p.aviso){p.avT++;pita(600,.2);if(p.avT>10||p.st!=='idle')p.aviso=null;}
+    if(p.aviso){p.avT++;if(p.avT>10||p.st!=='idle')p.aviso=null;}
     if(p.st==='marca'){p.t++;
       if(p.emer){if(p.buf.length>=3&&p.t>=4)conecta(x,p.lin,p.buf);return;}
       if(p.r&&!p.buf&&p.t>=5&&p.call){vuelve(x);return;}
@@ -529,13 +547,15 @@ function pintaTaller(){
   html('#calle',LIN.map(l=>{const L=ln[l],c=laCall(L.c),d=c&&c.st==='disa'&&cfg.opera;const s=L.st==='libre'?'Libre':L.st==='muda'?'Quien llama oye tono, aquí no suena':L.st==='tomada'?'Tomada por la '+L.x:L.st==='out'?'Llamada saliente al '+L.num:!c?'':c.st==='disa'?(cfg.opera?(rt.msg[0]||rt.msg[1]?`«${rt.msg[0]} ${rt.msg[1]}»`:'Mensajes sin grabar'):'Escuchando por si es un fax'):c.rings?`Sonando ${c.t} s`:'En conversación';const lib=L.st==='libre';
     return `<div class="lin"><b>L${l}</b>${lib?`<button data-lin="${l}" data-f="l${l}">Llamar</button><button data-fax="${l}" data-f="x${l}">Enviar fax</button>`:`<button data-cal="${l}" data-f="l${l}"${L.st==='out'||L.st==='tomada'?' disabled':''}>Colgar</button>`}<span>${h(s)}</span>${d&&!c.fax?`<div class="mini" aria-label="Teclado de quien llama">${[...'1234567890'].map(q=>`<button data-lk="${l}${q}" data-f="lk${l}${q}">${q}</button>`).join('')}</div>`:''}</div>`;}).join(''));
   html('#registro',log.map(q=>`<li class="${q.k}"><time>${q.h}</time> ${h(q.t)}</li>`).join('')||'<li>Aquí verás lo que hace la central con cada llamada.</li>');
+  suenanAltavoces();
 }
 const fil=(a,c)=>`<div class="tw"><table><thead><tr>${c.map(q=>`<th scope="col">${q}</th>`).join('')}</tr></thead><tbody>${a.map(f=>`<tr>${f.map((q,i)=>`<td>${i===1?`<kbd>${q}</kbd>`:q}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 const REF=()=>`<p class="nota">Desde la 11: descuelga y marca <kbd>#*00</kbd>. Los datos entran en una memoria temporal: grábalos con <kbd>88</kbd> y sal con <kbd>83</kbd>. La tecla # abandona el parámetro. L: línea. Ext: extensión. G: grupo.</p><div class="dos"><div><h3>Programación y líneas</h3>${fil([['Entrar','#*00'],['Programación automática (fábrica)','81'],['Recuperar datos anteriores','82'],['Imprimir parámetros','87'],['Grabación permanente','88'],['Salir esperando / cortando llamadas','83 / 89'],['Líneas presentes','28 L…L 0'],['Alguna línea en PABX (0) / ninguna (1)','32 N'],['Marcación por tonos (9: todas)','17 L…L 0'],['Marcación directa, DISA (9: todas)','18 L…L 0'],['Sin tratamiento de polaridad','31 L…L 0'],['Grupo de líneas (1 a 4)','30 G L…L 0'],['Extensiones de una línea','29 L Ext…Ext 0']],['Función','Código'])}<h3>Llamadas entrantes</h3>${fil([['Destino de una línea','15 L Ext…Ext 0'],['Desbordamiento (después del 15)','16 L Ext…Ext 0'],['Servicio nocturno','21 Ext…Ext 0'],['Colisión: activa (0) / inactiva (1)','34 N']],['Función','Código'])}</div>
 <div><h3>Extensiones y restricciones</h3>${fil([['Número lógico y roseta','11 Ext Ros… 0'],['Permutar extensiones','12 Ext Ext… 0'],['Cifras (00 a 15) y clase (0 a 4)','13 Ext NN C'],['Líneas de una extensión (5 a 8: grupos; 9: todas)','14 Ext L…L 0'],['Grupo de extensiones (1 a 9)','20 G Ext…Ext 0'],['Segunda extensión programadora','24 Ext'],['Alta de prefijo restringido','26 NN… 19 C… 7'],['Alta de número permitido','26 NN… 19 C… 6'],['Alta de número de emergencia','26 NN… 19 5'],['Baja (99: todos)','27 NN… 19 T']],['Función','Código'])}<p class="nota">En 26 y 27, cada cifra se marca con dos: 0 → 00, 1 → 01… 9 → 09, * → 10, # → 11, X (cualquiera) → 12. T es la tabla: 5, 6 o 7.</p><h3>Encaminamiento, fax y portero</h3>${fil([['Alta / baja de prefijo','35 / 36 N…N #'],['Tipo: 0 sin, 1 obligatorio, 2 libre','37 Ext T… #'],['Extensión del fax (19: ninguna)','33 Ext'],['Solo fax (0) / operadora y fax (1)','42 N'],['Canal serie: 0 nada, 1 portero, 2 tarificador','25 N'],['Portero: no (0) / sí (1)','22 N'],['Destino del portero (11 a 17)','23 Ext…Ext 0']],['Función','Código'])}</div></div>`;
 const SER=()=>`<div class="dos"><div><h3>Llamar</h3>${fil([['A una extensión','11 a 18'],['A un grupo de extensiones','101 a 109'],['Colectiva','300'],['Codificada','301 a 304'],['A la calle','0 + número'],['Por un grupo de líneas','41 a 44 + número'],['Repetir el último número','500'],['Usar una memoria','5 + 10 a 99'],['Capturar una extensión','66 + Ext'],['Capturar una llamada de la calle','660']],['Función','Código'])}<h3>Con tono de ocupado</h3>${fil([['Avisar cuando quede libre','77'],['Aviso de llamada en espera','780']],['Función','Código'])}<h3>Hablando</h3>${fil([['Consulta','R + número'],['Transferir','colgar en la consulta'],['Retener / alternar / atender aviso','R 8'],['Recuperar / anular / atender aviso colgando','R 9'],['Conferencia','R 7'],['Rechazar aviso','R 789'],['Abrir la puerta','R 76']],['Función','Código'])}</div>
 <div><h3>Desvíos y nocturno</h3>${fil([['Desviar mis llamadas','#0 + destino'],['Desviar hacia aquí otra extensión','#2 + origen'],['Anular desde la receptora','#6 + origen'],['No molestar','#3'],['No molestar, solo externas / anular','#00 / #09'],['Anular desvío, no molestar y avisos','#9'],['Nocturno: activar o incorporarse','#50'],['Nocturno: desactivar','#59']],['Función','Código'])}<h3>Grabar</h3>${fil([['Memoria, por cualquier línea','65 + mem. + número'],['Memoria, por un grupo','63 + mem. + 41 a 44 + número'],['Mensaje de bienvenida','#*11'],['Mensaje de instrucciones','#*12'],['Mensaje de despedida','#*13']],['Función','Código'])}<p class="nota">Memorias 10 a 19: de cada extensión. 20 a 99: colectivas, se graban desde la programadora. Todas se guardan al colgar.</p><h3>Puerta y estadísticas</h3>${fil([['Recibir / no recibir la puerta','606 / 706'],['Estadística de llamadas','#*02'],['Desactivar estadísticas','#*09']],['Función','Código'])}</div></div>`;
-function pintaTabs(){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));$('#hoja').innerHTML=tab==='ref'?REF():tab==='ser'?SER():papel?`<div class="papelb"><button id="borraP">Tirar el papel</button></div><pre class="papel" tabindex="0">${h(papel)}</pre>`:'<p class="nota">La impresora está vacía. En programación, marca 87 para imprimir los parámetros de la central.</p>';}
+const TON=()=>`<p class="nota">En la central real no hay pantalla: te guías por estos tonos. Son aproximados, porque el manual solo los dibuja.</p><div class="tw"><table><thead><tr><th scope="col">Sonido<th scope="col">Qué significa<th scope="col">Oír</thead><tbody>${[['Invitación a marcar','La central espera un código o una extensión.','interior'],['Tono de línea','Ya tienes línea: marca el número.','exterior'],['Llamada','Está sonando al otro lado.','llamada'],['Ocupado','Comunica. Puedes marcar 77 o 780.','ocupado'],['Falsa maniobra','Código equivocado, no permitido o tiempo agotado.','falsa'],['Validación','Programando: dato aceptado, sigue.','Validación'],['Confirmación','Orden terminada.','Confirmación'],['Timbre interno','Te llama otra extensión.','t_int'],['Timbre externo','Llaman desde la calle.','t_ext'],['Timbre de la puerta','Llaman al portero automático.','t_puerta']].map(q=>`<tr><td>${q[0]}<td>${q[1]}<td><button data-t="${q[2]}" aria-label="Oír ${q[0].toLowerCase()}">Oír</button>`).join('')}</tbody></table></div>`;
+function pintaTabs(){document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));$('#hoja').innerHTML=tab==='ref'?REF():tab==='ser'?SER():tab==='ton'?TON():papel?`<div class="papelb"><button id="borraP">Tirar el papel</button></div><pre class="papel" tabindex="0">${h(papel)}</pre>`:'<p class="nota">La impresora está vacía. En programación, marca 87 para imprimir los parámetros de la central.</p>';}
 function pintaTrabajo(){
   const lis=(a,t)=>`<h3>${t}</h3><ul class="lista">${a.map(e=>`<li><button data-tr="${e.id}"${trabajo===e.id?' aria-current="true"':''}><b>${hechos[e.id]?'✓':e.id}</b> ${h(e.tit)}</button></li>`).join('')}</ul>`;
   $('#listas').innerHTML=lis(ENCARGOS,'Encargos')+lis(AVERIAS,'Averías');
@@ -572,6 +592,7 @@ document.addEventListener('click',e=>{
   if(b.id==='empieza'){entraAveria();pintaTodo();return;}
   if(b.id==='salir'){saleAveria();pintaTodo();return;}
   if(b.id==='informe'){informe();return;}
+  if(b.dataset.t){const v=sonido;sonido=true;audio();const T={interior:1.6,exterior:1.6,llamada:4.6,ocupado:1.8,falsa:2.4,t_int:3,t_ext:4.6,t_puerta:2.4}[b.dataset.t];if(T){clearTimeout(muestra);canal('timbre','');canal('oreja','');canal('oreja',b.dataset.t);const era=muestra?sonAntes:v;sonAntes=era;muestra=setTimeout(()=>{muestra=0;canal('oreja','');sonido=era;suenanAltavoces();},T*1000);}else{bip(b.dataset.t);sonido=v;}return;}
   if(b.id==='exporta'){baja(`Config_NETCOM_${fich()}.json`,JSON.stringify({sim:'netcom48',per,rt:{ind:rt.ind,col:rt.col,msg:rt.msg}}),'application/json');return;}
   if(b.id==='importa'){$('#fich').click();return;}
   if(b.id==='nuevo'){if(confirm('Se borra TODO en este navegador: configuración, progreso y nombre. Úsalo al cambiar de alumno. ¿Continuar?')){averia=null;per=cfgFabrica();rt=rtNuevo();logros.clear();hechos={};intentos={};alumno={nom:'',grupo:''};$('#nom').value=$('#grupo').value='';trabajo='N1';cambia();guarda();pintaTodo();}return;}
@@ -585,8 +606,8 @@ document.addEventListener('click',e=>{
   else if(b.id==='puerta')puerta();else if(b.id==='luz')luz();else if(b.id==='mas10')for(let i=0;i<10;i++)segundo();
   pintaTaller();
 });
-document.addEventListener('input',e=>{const t=e.target;if(t.id==='voz')ph[enRos(sel)].voz=t.value;if(t.id==='nom'||t.id==='grupo'){alumno[t.id]=t.value;guarda();}});
-document.addEventListener('change',e=>{const t=e.target;if(t.id==='son'){sonido=t.checked;if(!sonido&&window.speechSynthesis)speechSynthesis.cancel();}
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='vol'){vol=+t.value/100;audio();guardaSon();}if(t.id==='voz')ph[enRos(sel)].voz=t.value;if(t.id==='nom'||t.id==='grupo'){alumno[t.id]=t.value;guarda();}});
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='son'){sonido=t.checked;$('#vol').disabled=!sonido;if(!sonido&&window.speechSynthesis)speechSynthesis.cancel();guardaSon();if(sonido)bip('Confirmación');suenanAltavoces();}
   if(t.id==='fich'&&t.files[0]){const r=new FileReader();r.onload=()=>{try{const q=JSON.parse(r.result);if(q.sim!=='netcom48'||Object.keys(cfgFabrica()).some(k=>!(k in q.per)))throw 0;if(averia)saleAveria();per=q.per;rt={...rtNuevo(),...q.rt};cambia();guarda();pintaTodo();}catch(_){alert('Ese archivo no es una configuración de este simulador.');}};r.readAsText(t.files[0]);t.value='';}});
 document.addEventListener('keydown',e=>{if(e.target.id==='seq'&&e.key==='Enter'){envia();return;}if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;const b=/^[0-9*#]$/.test(e.key)?$(`[data-k="${e.key}"]`):null;if(b&&!b.disabled){tecla(enRos(sel),e.key);pintaTaller();}});
 const EMPRESA='Imprenta Delta',kb=s=>`<kbd>${s}</kbd>`,xs=a=>a.length>1?a.slice(0,-1).join(', ')+' y '+a.at(-1):String(a[0]),dd=p=>[...p].map(c=>'0'+c).join(' ');
@@ -641,6 +662,7 @@ function compEj(){const j=ejDe(trabajo),m=pendiente();if(m){ultRes='';ventana('T
 document.addEventListener('click',e=>{if(e.target.closest('[data-tr],#empieza'))setTimeout(()=>{const t=$('#trabajo');if(t.getBoundingClientRect().top<50&&t.scrollIntoView)t.scrollIntoView();},0);});
 
 carga();$('#nom').value=alumno.nom;$('#grupo').value=alumno.grupo;
+try{const q=JSON.parse(localStorage.getItem('sim-netcom48-son'));if(q){sonido=!!q.s;vol=+q.v||.7;}}catch(e){}$('#son').checked=sonido;$('#vol').value=vol*100;$('#vol').disabled=!sonido;
 if(!window.SIN_RELOJ)setInterval(segundo,1000);pintaTodo();
 
 </script></body></html>
