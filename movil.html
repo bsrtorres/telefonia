@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><title>Teléfono del simulador Issabel</title>
+<style>
+:root{color-scheme:light;--n:#141414;--g:#5f5f5f;--f:#f3f3f3}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;background:var(--f);color:var(--n);font:17px/1.45 "Segoe UI",system-ui,-apple-system,sans-serif}
+main{max-width:24rem;margin:auto;padding:max(1.2rem,env(safe-area-inset-top)) 1.2rem 1.4rem;min-height:100vh;min-height:100dvh}h1{font-size:1.9rem;line-height:1.08;letter-spacing:-.02em;margin:0 0 .5rem}p{margin:.5rem 0}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:12px;padding:.8rem 1rem;background:#dcdcdc}button:disabled{opacity:.4;cursor:default}:focus-visible{outline:3px solid #7a7a7a;outline-offset:2px}.neg{background:var(--n);color:#fff;width:100%;font-weight:600}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:.5rem;margin:1rem 0}.dos [aria-pressed=true]{background:var(--n);color:#fff}label{display:block;margin:.7rem 0;font-size:.95rem}input,select{display:block;width:100%;padding:.7rem .8rem;border:1px solid #a9a9a9;border-radius:10px;background:#fff;font-size:1.1rem}.nota{color:var(--g);font-size:.93rem}#ea{color:#a32920}
+#pan{background:#111;color:#fff;border-radius:20px;padding:1.1rem 1.3rem;min-height:9.5rem;margin-bottom:.9rem}#pan small{color:#bdbdbd}#num{font-size:2.1rem;line-height:1.2;font-weight:600;min-height:2.6rem;overflow-wrap:anywhere}#tx{color:#dedede}
+.tec{display:grid;grid-template-columns:repeat(3,1fr);gap:.55rem}.tec button{font-size:1.55rem;padding:.65rem;background:#fff;touch-action:manipulation}.acc{display:flex;gap:.6rem;margin:.9rem 0 .5rem}.acc button{flex:1;font-weight:600;padding:1rem .5rem}.ver{background:#1c6b3c;color:#fff}.roj{background:#a32920;color:#fff}
+.suena #pan{animation:lat 1s infinite}@keyframes lat{50%{background:#4a4a4a}}@media(prefers-reduced-motion:reduce){.suena #pan{animation:none;background:#444}}
+</style></head><body><main>
+<section id="alta"><h1 id="tit">Teléfono del simulador</h1><p id="emp" class="nota">Buscando la centralita…</p><div class="dos"><button data-r="ext" aria-pressed="true">Soy una extensión</button><button data-r="calle" aria-pressed="false">Soy un cliente</button></div>
+<div id="fe"><label>Extensión<input id="x" inputmode="numeric" autocomplete="off" maxlength="6"></label><label>Contraseña de la extensión<input id="p" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64"></label></div><div id="fc" hidden><label>Tu número (inventado, 9 cifras)<input id="n" inputmode="numeric" autocomplete="off" maxlength="9"></label></div>
+<button class="neg" id="con" disabled>Conectar</button><p id="ea" role="alert"></p><p class="nota">Te pedirá permiso para el micrófono. Deja esta página abierta y la pantalla encendida.</p></section>
+<section id="uso" hidden><div id="pan"><small id="yo"></small><div id="num"></div><div id="tx" role="status"></div></div><label id="ld" hidden>Llamar al<select id="did"></select></label><div class="tec" id="tec"></div><div class="acc" id="acc"></div><p class="nota" id="via" role="status"></p><p><button id="sale">Salir</button></p></section></main>
+<script src="libs.js"></script><script>
+const $=s=>document.querySelector(s),PRE='sjisa-',sala=(location.hash.match(/^#sala=([a-z0-9]{12})$/)||[])[1],alea=()=>[...crypto.getRandomValues(new Uint8Array(10))].map(b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+let peer,cen=null,mic=null,ac=null,rol='ext',cred=null,E=null,buf='',t0=0,V={},audios={},dicho=0,son=null,gra=null,timb=0,tim='',salir=false;
+$('#tec').innerHTML=[...'123456789*0#'].map(k=>`<button data-k="${k}">${k}</button>`).join('');$('#n').value='6'+String(crypto.getRandomValues(new Uint32Array(1))[0]).padStart(10,'0').slice(-8);
+const env=o=>{if(cen&&cen.open)cen.send(o);};
+const pita=(f,d,g=.1,w=0)=>{try{const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+w;o.frequency.value=f;v.gain.value=g;o.connect(v);v.connect(ac.destination);o.start(t);o.stop(t+d);}catch(e){}};
+// ----- Conexión con el simulador -----
+if(!sala){$('#emp').textContent='Escanea el código que muestra el simulador de Issabel al pulsar «Conectar móviles».';}else if(!window.Peer||!window.RTCPeerConnection)$('#emp').textContent='Este navegador no permite llamadas. Abre el enlace en Chrome o Safari.';else abre();
+function abre(){peer=new Peer(PRE+sala+'-'+alea(),window.PEER_OPTS||{});peer.on('open',busca);peer.on('disconnected',()=>setTimeout(()=>{if(!peer.destroyed&&peer.disconnected)peer.reconnect();},2000));
+  peer.on('error',e=>{if(e.type==='peer-unavailable'){cen=null;aviso('No encuentro la centralita. ¿Sigue abierto el simulador en el ordenador?');}else aviso('No se llega al servidor intermediario. Mira la conexión a Internet o si la red lo bloquea.');});
+  peer.on('call',m=>{const v=V[m.peer];if(v&&!v.m){v.m=m;m.answer(mic);voz(m);}else if(E&&!v){const f=Date.now(),z=setInterval(()=>{const v=V[m.peer];if(v&&!v.m){clearInterval(z);v.m=m;m.answer(mic);voz(m);}else if(Date.now()-f>4000){clearInterval(z);m.close();}},150);}else m.close();});}
+function aviso(t){if(E)$('#via').textContent=t;else $('#emp').textContent=t;}
+function busca(){if(cen||peer.destroyed||peer.disconnected)return;const c=cen=peer.connect(PRE+sala+'-central',{reliable:true});c.on('data',d=>{if(c===cen)llega(d);});const f=()=>{if(cen!==c)return;cen=null;$('#con').disabled=true;if(E){limpia();aviso('Se ha perdido la centralita. Reintentando…');}else aviso('Buscando la centralita…');};c.on('close',f);c.on('error',f);setTimeout(()=>{if(cen===c&&!c.open){c.close();f();}},9000);}
+if(sala)setInterval(()=>{if(peer&&!cen)busca();},4000);
+function llega(d){if(!d)return;
+  if(d.t==='hola'){$('#emp').textContent='Centralita de '+d.emp;$('#via').textContent='';$('#did').replaceChildren(...d.dids.map(x=>new Option(x,x)));$('#con').disabled=false;if(cred&&!salir)env(cred);}
+  if(d.t==='no'){cred=null;vuelve(d.m);}if(d.t==='fuera'){cred=null;vuelve(d.m);}
+  if(d.t==='audio'){if(d.n===-1)toca(d.d).catch(()=>{});else{audios={[d.n]:d.d};}}
+  if(d.t==='est')nuevo(d);}
+function vuelve(m){E=null;limpia();$('#alta').hidden=false;$('#uso').hidden=true;$('#ea').textContent=m||'';$('#con').disabled=!(cen&&cen.open);document.body.classList.remove('suena');}
+document.querySelector('.dos').onclick=e=>{const b=e.target.closest('[data-r]');if(!b)return;rol=b.dataset.r;document.querySelectorAll('[data-r]').forEach(q=>q.setAttribute('aria-pressed',q===b));$('#fe').hidden=rol!=='ext';$('#fc').hidden=rol==='ext';$('#ea').textContent='';};
+$('#con').onclick=async()=>{const e=$('#ea');e.textContent='';salir=false;ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();try{speechSynthesis.speak(new SpeechSynthesisUtterance(''));}catch(x){}
+  if(!navigator.mediaDevices){e.textContent='Abre el enlace en Chrome o Safari, no dentro de otra aplicación.';return;}
+  try{if(!mic)mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}});}catch(x){e.textContent='Sin micrófono no se puede hablar. Da permiso en los ajustes del navegador y pulsa Conectar otra vez.';return;}
+  calla(true);try{navigator.wakeLock.request('screen').catch(()=>{});}catch(x){}cred=rol==='ext'?{t:'reg',x:$('#x').value.trim(),p:$('#p').value.trim()}:{t:'calle',n:$('#n').value.trim()};env(cred);};
+$('#sale').onclick=()=>{salir=true;cred=null;const c=cen;cen=null;if(c)c.close();vuelve('');setTimeout(busca,500);};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(E)try{navigator.wakeLock.request('screen').catch(()=>{});}catch(e){}if(peer&&peer.disconnected&&!peer.destroyed)peer.reconnect();}});
+addEventListener('pagehide',()=>{if(peer)peer.destroy();});
+// ----- Estado que manda la centralita -----
+const calla=q=>mic&&mic.getTracks().forEach(t=>t.enabled=!q);
+function limpia(){paraSon();paraGra();for(const k in V)cierraV(k);calla(true);tim='';clearInterval(timb);}
+function nuevo(d){const a=E;E=d;$('#alta').hidden=true;$('#uso').hidden=false;if(!a||a.st!==d.st||a.id!==d.id)buf='';
+  // voz: conexiones con cada móvil de la llamada
+  const q=Object.fromEntries((d.voz||[]).map(v=>[v.id,v]));for(const k in V)if(!q[k])cierraV(k);for(const k in q)if(!V[k]){V[k]={m:null};if(q[k].ini){const m=V[k].m=peer.call(k,mic);voz(m);}V[k].t=setTimeout(()=>{if(V[k]&&!V[k].ok)$('#via').textContent='La voz no llega: puede que la red la bloquee.';},15000);}
+  if(d.st==='habla'){if(!a||a.st!=='habla'||a.id!==d.id)t0=Date.now();}if(!d.vm)paraGra();calla(!((d.voz&&d.voz.length&&!d.mudo)||gra));
+  if(d.say&&d.say.n!==dicho){dicho=d.say.n;di(d);}else if(!d.say&&a&&a.say)paraSon();
+  tonos();pinta();$('#via').textContent=d.sin&&d.st==='habla'?'Sin voz: al otro lado hay un teléfono de la pantalla.':d.vm?'Habla después de la señal. Cuelga para terminar.':d.mudo?'Solo escuchas.':d.voz&&d.voz.length?$('#via').textContent:'';}
+function pinta(){const d=E;if(!d)return;const dir=d.st==='pin'||d.st==='pw'||d.ks,lib=d.st==='idle',tr=d.st==='habla'&&d.r==='ext';$('#yo').textContent=d.r==='ext'?`Extensión ${d.yo} · ${d.nom}`:'Cliente '+d.yo;$('#num').textContent=buf?(d.st==='pin'||d.st==='pw'?'•'.repeat(buf.length):buf):d.q||'';$('#tx').textContent=d.tx;document.body.classList.toggle('suena',d.st==='suena');
+  $('#ld').hidden=!(d.r==='calle'&&lib);$('#tec').hidden=d.r==='calle'&&!d.ks;document.querySelectorAll('[data-k]').forEach(b=>b.disabled=!(dir||lib&&d.r==='ext'||tr));
+  const B=(a,t,c='',x='')=>`<button data-a="${a}" class="${c}"${x?' disabled':''}>${t}</button>`;$('#acc').innerHTML=d.st==='suena'?B('cuelga','Rechazar','roj')+B('si','Contestar','ver'):lib?(d.r==='ext'?B('borra','Borrar','',!buf):'')+B('llama','Llamar','ver',d.r==='ext'&&!buf):d.st==='mal'?'':B('cuelga','Colgar','roj')+(tr?B('trans','Transferir','',!buf):'');}
+$('#tec').onclick=e=>{const b=e.target.closest('[data-k]');if(!b||!E)return;const k=b.dataset.k;pita(770,.08,.07);if(E.st==='pin'||E.st==='pw'||E.ks){env({t:'k',k});paraSon();buf=k==='#'?'':(buf+k).slice(-14);}else if(buf.length<20)buf+=k;pinta();};
+$('#acc').onclick=e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='borra'){buf=buf.slice(0,-1);return pinta();}if(a==='llama')env({t:'llama',n:E.r==='ext'?buf:$('#did').value});else if(a==='trans')env({t:'trans',n:buf});else if(a==='cuelga'&&gra){const g=gra;g.al=()=>env({t:'cuelga'});paraGra();}else env({t:a});buf='';};
+setInterval(()=>{if(E&&E.st==='habla'){const s=Math.floor((Date.now()-t0)/1000);$('#tx').textContent=E.tx+` · ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;}},1000);
+// ----- Timbre, tono de llamada y música en espera -----
+function tonos(){const n=!E?'':E.st==='suena'?'timbre':E.tono?'tono':E.mus?'musica':'';if(n===tim)return;tim=n;clearInterval(timb);try{navigator.vibrate&&navigator.vibrate(0);}catch(e){}if(!n)return;const f=()=>{if(n==='timbre'){pita(440,.35,.28);pita(480,.35,.28,.4);if(navigator.vibrate)navigator.vibrate([400,200,400]);}else if(n==='tono')pita(425,1,.07);else[523,659,784,659,587,698,880,698].forEach((h,i)=>pita(h,.28,.04,i*.34));};f();timb=setInterval(f,n==='musica'?2900:n==='tono'?4000:3000);}
+// ----- Locuciones y buzón -----
+function toca(d){paraSon();son=new Audio(d);const a=son;return a.play().then(()=>new Promise(r=>{a.onended=r;a.onpause=r;}));}
+function lee(t){return new Promise(r=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.onend=r;u.onerror=r;speechSynthesis.speak(u);setTimeout(r,2500+t.length*90);}catch(e){r();}});}
+function paraSon(){if(son){son.pause();son=null;}try{speechSynthesis.cancel();}catch(e){}}
+async function di(d){const n=d.say.n,id=d.id,vm=d.vm;const a=d.say.a&&audios[n];if(a)await toca(a).catch(()=>lee(d.say.t));else if(d.say.t)await lee(d.say.t);if(vm&&E&&E.id===id&&E.vm&&!gra)graba(id);}
+function graba(id){if(!window.MediaRecorder)return;pita(1000,.4,.2);setTimeout(()=>{if(!E||!E.vm||E.id!==id)return;calla(false);const tz=[],m=gra=new MediaRecorder(mic,{audioBitsPerSecond:24000});m.ondataavailable=e=>tz.push(e.data);m.onstop=()=>{const r=new FileReader();r.onload=()=>{env({t:'vm',id,d:r.result});if(m.al)m.al();};r.readAsDataURL(new Blob(tz,{type:m.mimeType}));};m.start();$('#via').textContent='Grabando… Cuelga para terminar.';},500);}
+function paraGra(){const g=gra;gra=null;if(g&&g.state!=='inactive')g.stop();}
+// ----- Voz entre móviles -----
+function cierraV(k){const v=V[k];delete V[k];if(!v)return;clearTimeout(v.t);if(v.m)v.m.close();if(v.a){v.a.srcObject=null;v.a.remove();}}
+function voz(m){const k=m.peer;m.on('stream',s=>{const v=V[k];if(!v||v.a)return;const a=v.a=document.createElement('audio');a.autoplay=true;a.playsInline=true;a.srcObject=s;document.body.append(a);a.play().catch(()=>{});const pc=m.peerConnection,ok=async()=>{if(V[k]!==v||v.ok||!['connected','completed'].includes(pc.iceConnectionState))return;v.ok=true;let r=false;try{const z=await pc.getStats();let p=null;z.forEach(q=>{if(q.type==='transport'&&q.selectedCandidatePairId)p=z.get(q.selectedCandidatePairId);});if(p)r=[z.get(p.localCandidateId),z.get(p.remoteCandidateId)].some(q=>q&&q.candidateType==='relay');}catch(e){}if(V[k]===v){$('#via').textContent=r?'La voz pasa por un servidor intermedio.':'La voz va directa.';env({t:'voz',r});}};pc.addEventListener('iceconnectionstatechange',ok);ok();});m.on('error',()=>{});}
+</script></body></html>

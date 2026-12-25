@@ -25,9 +25,12 @@ thead .dia,.mu.dia,.tira .dia,.modo.dia{background:var(--dia)}thead .noche,.mu.n
 #registro{list-style:none;margin:.3rem 0 0;padding:0;height:11.5rem;overflow:auto;font-size:.85rem}#registro time{color:var(--sua);font-family:Consolas,monospace}#registro .bien,#registro .mal{color:inherit}#registro .bien{border-left:3px solid var(--bien);padding-left:.4rem}#registro .mal{border-left:3px solid var(--mal);padding-left:.4rem}
 footer{max-width:1500px;margin:auto;padding:0 1rem 1.2rem;font-size:.85rem;color:var(--sua)}footer summary{cursor:pointer;color:var(--tinta)}
 @media(max-width:1100px){#banco{grid-template-columns:1fr 13rem}#banco>div:last-child{grid-column:1/-1}}@media(max-width:820px){main,#consola,#banco{grid-template-columns:minmax(0,1fr)}#panelT{grid-row:auto}#menu{display:flex;flex-wrap:wrap;gap:.3rem}.mg button{width:auto}#progreso{margin-left:0}}
+#ejs{margin:0 0 .9rem;border:1px solid var(--raya);border-radius:5px;padding:.45rem .6rem}#ejs summary{cursor:pointer}.pares{list-style:none;margin:.4rem 0 0;padding:0!important}.pares li{padding:.4rem 0;border-top:1px solid var(--raya);margin:0!important}.pares span{display:block;font-size:.93rem}.pares div{display:flex;gap:.3rem;margin-top:.2rem}.pares button{flex:1;font-size:.86rem;padding:.2rem .3rem}.pares [aria-current]{background:var(--azul);color:#fff}
+#vent{position:fixed;right:1rem;bottom:1rem;z-index:20;width:min(26rem,calc(100vw - 2rem));max-height:80vh;overflow:auto;background:#fff;color:var(--tinta);border:1px solid #8b98a1;border-radius:8px;box-shadow:0 12px 40px rgba(0,0,0,.35)}#vent[hidden]{display:none}#vC{display:flex;justify-content:space-between;align-items:center;gap:.6rem;background:var(--azul2);color:#fff;padding:.5rem .7rem;cursor:move;touch-action:none;position:sticky;top:0}#vC h3{margin:0;font-size:1rem}#vC button{color:#fff;background:none;border-color:rgba(255,255,255,.5);padding:.1rem .5rem}#vC button:hover{background:rgba(255,255,255,.2)}#vB{padding:.8rem 1rem .3rem}#vB p{margin:.3rem 0}#vB ul{margin:.3rem 0;padding-left:1.2rem}#vB table{margin:.4rem 0}#vB kbd{font:600 .95em Consolas,monospace;background:#eef1f2;border:1px solid var(--raya);border-radius:3px;padding:.05rem .35rem}#vF{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;padding:.5rem 1rem 1rem}#vF span{font-size:.88rem;color:var(--sua)}#trabajo .bej{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center}
+#panelT{display:flex;flex-direction:column}#trabajo{order:-1;border-top:0!important;padding-top:0!important;border-bottom:1px solid var(--raya);padding-bottom:.9rem;margin-bottom:.9rem;scroll-margin-top:4rem}.lista b{min-width:2.2em}
 </style></head><body>
 <header><a href="index.html" style="color:#fff">Inicio</a><h1>Simulador de centralita KX-TEA308</h1><label>Nombre <input type="text" id="nom" autocomplete="off"></label><label>Grupo <input type="text" id="grupo" autocomplete="off"></label><button id="informe">Descargar informe</button><span id="progreso"></span></header>
-<div id="bandera" hidden><span>Estás en la centralita de la <b>Gestoría Levante</b>. Tu configuración de la clínica está a salvo.</span><button id="salir">Salir de la avería</button></div>
+<div id="bandera" hidden><span>Estás en la centralita de la <b>Gestoría Levante</b>. Tu configuración de la clínica está a salvo.</span><button id="salir">Volver a la mía</button></div>
 <main>
 <section id="panelT" aria-label="Encargos y averías"><div id="listas"></div><div id="trabajo"></div></section>
 <section id="consola" aria-label="Consola de mantenimiento"><nav id="menu" aria-label="Menú de la consola"></nav><div id="der"><div id="barra"><button id="aplicar" class="prim">Aplicar</button><button id="cancelar">Cancelar</button><span id="estadoC" role="status"></span></div><div id="pantalla"></div></div></section>
@@ -332,7 +335,7 @@ limpiaTaller();
 const modo=()=>rt.manual?rt.manual.m:modoTabla(cfg,reloj.d,reloj.m);
 const nx=j=>cfg.ext[j].num, nomx=j=>`${nx(j)} ${cfg.ext[j].nom}`;
 const hora=()=>`${String(Math.floor(reloj.m/60)).padStart(2,'0')}:${String(reloj.m%60).padStart(2,'0')}`;
-function apunta(t,k=''){if(averia&&k==='mal')t=t.split(':')[0].replace(/\.$/,'')+': no se completa.';log.unshift({h:hora()+':'+String(reloj.s).padStart(2,'0'),t,k});log.length=Math.min(log.length,60);}
+function apunta(t,k=''){if(averia&&!ejDe(averia)&&k==='mal')t=t.split(':')[0].replace(/\.$/,'')+': no se completa.';log.unshift({h:hora()+':'+String(reloj.s).padStart(2,'0'),t,k});log.length=Math.min(log.length,60);}
 function logro(x){if(!averia)logros.add(x);}
 function guarda(){try{const base=averia?guardado:{cfg,rt};localStorage.setItem(CLAVE,JSON.stringify({cfg:base.cfg,rt:base.rt,logros:[...logros],hechos,intentos,alumno}));}catch(e){}}
 function carga(){try{const d=JSON.parse(localStorage.getItem(CLAVE));if(d&&d.cfg){cfg=d.cfg;rt=d.rt;logros=new Set(d.logros);hechos=d.hechos;intentos=d.intentos;alumno=d.alumno;bor=clone(cfg);}}catch(e){}}
@@ -550,9 +553,9 @@ function pintaTrabajo(){
   if(A)s=`<h2>${A.id}. ${A.tit}</h2><p class="nota">Práctica 8 del cuaderno · Gestoría Levante</p><p class="cita">${A.sint}</p><details${averia===A.id?' open':''}><summary>Así debería funcionar la centralita</summary><ul>${DOC_GEST.map(r=>`<li>${r}</li>`).join('')}</ul></details>${averia===A.id?'<p>Reproduce el fallo en el taller, busca la causa, repárala y comprueba.</p><button class="prim" id="comprobar">Comprobar reparación</button>':'<p>Al empezar se carga la centralita del cliente. La tuya queda guardada y vuelve al salir.</p><button class="prim" id="empieza">Atender la avería</button>'}`;
   if(ultRes)s+=`<div id="res" role="status">${ultRes}</div>`;
   $('#trabajo').innerHTML=s;
-  $('#bandera').hidden=!averia;$('#progreso').textContent=`${ENCARGOS.filter(e=>hechos[e.id]).length} de ${ENCARGOS.length} encargos · ${AVERIAS.filter(e=>hechos[e.id]).length} de ${AVERIAS.length} averías`;
+  $('#bandera').hidden=!averia;$('#progreso').textContent=`${ENCARGOS.filter(e=>hechos[e.id]).length} de ${ENCARGOS.length} encargos · ${AVERIAS.filter(e=>hechos[e.id]).length} de ${AVERIAS.length} averías`;pintaEj();
 }
-function comprobar(){
+function comprobar(){if(ejDe(trabajo))return compEj();
   if(sucio()){ultRes='<p class="mal">Tienes cambios sin aplicar en la consola. Pulsa «Aplicar» y vuelve a comprobar.</p>';pintaTrabajo();return;}
   intentos[trabajo]=(intentos[trabajo]||0)+1;let ok;
   if(averia){ok=sanaGest(cfg,rt);ultRes=ok?'<p class="bien"><b>Avería resuelta.</b> El resto de la centralita sigue funcionando bien. Anota la causa en tu parte de trabajo.</p>':'<p class="mal"><b>Todavía hay algo que no funciona como dice la documentación.</b> Reproduce el síntoma y mira el registro. Si has cambiado algo más por el camino, también cuenta: puedes empezar la avería de nuevo saliendo y volviendo a entrar.</p>';}
@@ -561,7 +564,7 @@ function comprobar(){
   if(ok&&!hechos[trabajo])hechos[trabajo]={f:new Date().toLocaleString('es-ES'),n:intentos[trabajo]};
   guarda();pintaTrabajo();$('#res').scrollIntoView({block:'nearest'});
 }
-function entraAveria(){if(!averia)guardado={cfg:clone(cfg),rt:clone(rt)};averia=trabajo;cfg=cfgGestoria();rt=rtNuevo();AVERIAS.find(a=>a.id===averia).mete(cfg,rt);cambiaCentral();reloj={d:3,m:660,s:0};pintaTodo();}
+function entraAveria(){if(!averia)guardado={cfg:clone(cfg),rt:clone(rt)};averia=trabajo;cfg=cfgGestoria();rt=rtNuevo();(ejDe(averia)||AVERIAS.find(a=>a.id===averia)).mete(cfg,rt);cambiaCentral();reloj={d:3,m:660,s:0};pintaTodo();}
 function saleAveria(){if(!averia)return;cfg=guardado.cfg;rt=guardado.rt;averia=null;guardado=null;cambiaCentral();}
 function cambiaCentral(){bor=clone(cfg);limpiaTaller();log=[];ultRes=null;modoAnt=null;avisoP='';}
 function pintaTodo(){pintaConsola();pintaTaller();pintaTrabajo();}
@@ -569,7 +572,7 @@ function baja(nom,txt,tipo){const a=document.createElement('a');a.href=URL.creat
 const fich=()=>(alumno.nom||'alumno').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w]+/g,'_');
 function informe(){
   const f=a=>a.map(e=>`<tr><td>${e.id}</td><td>${h(e.tit)}</td><td>${hechos[e.id]?'Superado':'Pendiente'}</td><td>${hechos[e.id]?h(hechos[e.id].f):'—'}</td><td>${hechos[e.id]?hechos[e.id].n:intentos[e.id]||0}</td></tr>`).join('');
-  baja(`Informe_TEA308_${fich()}.html`,`<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Informe de prácticas</title><style>body{font:16px system-ui;max-width:46rem;margin:2rem auto;padding:0 1rem}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:.4rem;text-align:left}</style><h1>Informe de prácticas: centralita KX-TEA308</h1><p>Nombre: <b>${h(alumno.nom||'(sin rellenar)')}</b><br>Grupo: <b>${h(alumno.grupo||'(sin rellenar)')}</b><br>Fecha: ${new Date().toLocaleString('es-ES')}</p><table><tr><th>Nº<th>Trabajo<th>Estado<th>Superado el<th>Intentos</tr>${f(ENCARGOS)}${f(AVERIAS)}</table></html>`,'text/html');}
+  baja(`Informe_TEA308_${fich()}.html`,`<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Informe de prácticas</title><style>body{font:16px system-ui;max-width:46rem;margin:2rem auto;padding:0 1rem}table{border-collapse:collapse;width:100%}td,th{border:1px solid #999;padding:.4rem;text-align:left}</style><h1>Informe de prácticas: centralita KX-TEA308</h1><p>Nombre: <b>${h(alumno.nom||'(sin rellenar)')}</b><br>Grupo: <b>${h(alumno.grupo||'(sin rellenar)')}</b><br>Fecha: ${new Date().toLocaleString('es-ES')}</p><table><tr><th>Nº<th>Trabajo<th>Estado<th>Superado el<th>Intentos</tr>${f(ENCARGOS)}${f(AVERIAS)}${f(EJ)}</table></html>`,'text/html');}
 
 // ----- Eventos -----
 document.addEventListener('click',e=>{
@@ -608,6 +611,57 @@ function cambia(e){
 }
 document.addEventListener('input',cambia);document.addEventListener('change',cambia);
 document.addEventListener('keydown',e=>{if(/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)||e.ctrlKey||e.altKey||e.metaKey)return;if(/^[0-9*#]$/.test(e.key)&&ph[sel].st==='marca'){tecla(sel,e.key);pintaTaller();}});
+const EMPRESA='Gestoría Levante',kb=s=>`<kbd>${s}</kbd>`,EXg=j=>`${101+j} (${['Dirección','Recepción','Laboral','Fiscal','Contabilidad','Archivo','Técnico','Sala de juntas'][j]})`;
+const pendiente=()=>sucio()?'Tienes cambios sin aplicar en la consola. Pulsa «Aplicar» y vuelve a comprobar.':'';
+const PF='<p>Pulsa <b>Aplicar</b> y después <b>Comprobar ejercicio</b>.</p>',pan=(n,t)=>`<p>En el menú azul, entra en <b>${n} ${t}</b>.</p>`;
+const PARES=[
+{tit:'Cambiar el horario de un día',R:{d:5,a:'08:30',b:'15:00'},P:{d:4,a:'10:00',b:'19:00'},e:d=>`Los <b>${DIAS[d.d].toLowerCase()}</b> abren de <b>${d.a}</b> a <b>${d.b}</b>, sin pausa para comer. Los demás días siguen igual.`,
+ s:d=>[pan('1.4','Servicio horario'),`<p>En la fila del <b>${DIAS[d.d].toLowerCase()}</b>, pon Inicio día ${kb(d.a)} e Inicio noche ${kb(d.b)}.</p>`,'<p>Borra las dos horas del almuerzo: entra en cada casilla y pulsa Supr. Si las dejas, seguirá habiendo pausa.</p>',PF],
+ p:'Son dos horas nuevas y dos que sobran.',chk:(c,rt,d)=>{const m=x=>hm(x),k=x=>modoTabla(c,d.d,x),g=cfgGestoria();return [T('Abre y cierra a su hora',k(m(d.a)-1)!=='dia'&&k(m(d.a))==='dia'&&k(m(d.b)-1)==='dia'&&k(m(d.b))==='noche','Pantalla 1.4.'),T('Sin pausa',k(m('14:30'))==='dia','Borra el inicio y el fin del almuerzo.'),T('Los demás días no cambian',[0,1,2,3,4,5,6].every(q=>q===d.d||[500,520,700,850,1000,1090].every(x=>modoTabla(c,q,x)===modoTabla(g,q,x))),'Revisa las otras filas.')];}},
+{tit:'Enviar una línea a una sola extensión',R:{l:2,j:0},P:{l:1,j:3},e:d=>`De día, las llamadas de la <b>LN${d.l+1}</b> deben sonar solo en la <b>${EXg(d.j)}</b>.`,
+ s:d=>[pan('3.1','Modo de línea'),`<p>En la fila <b>${d.l+1}</b>, columna Día, cambia el tipo a <b>DIL</b>.</p>`,`<p>En Detalles, elige el <b>jack 0${d.j+1}</b>, que es la ${EXg(d.j)}.</p>`,PF],
+ p:'Hay un tipo de línea que lleva la llamada directamente a una extensión.',chk:(c,rt,d)=>[T(`LN${d.l+1} de día, solo en la ${101+d.j}`,suena(c,d.l,'dia',d.j+'@0'),'Pantalla 3.1, DIL.'),T('El almuerzo y la noche siguen igual',ruta(c,d.l,'alm').tipo==='DIL'&&ruta(c,d.l,'noche').tipo==='DISA','No toques las otras columnas.')]},
+{tit:'Añadir un teléfono con retardo',R:{j:4,r:15},P:{j:5,r:5},e:d=>`De día, las llamadas de la <b>LN1</b> deben sonar también en la <b>${EXg(d.j)}</b> a los <b>${d.r} segundos</b>.`,
+ s:d=>[pan('3.2','Entrante / Saliente')+'<p>Arriba, elige la línea <b>1</b>.</p>',`<p>En el <b>jack 0${d.j+1}</b>, columna Timbre Día, marca la casilla.</p>`,`<p>En el desplegable de al lado, elige <b>${d.r} s</b>. El tiempo cuenta desde que entra la llamada.</p>`,PF],
+ p:'El timbre y el retardo están juntos, en la misma pantalla que las llamadas salientes.',chk:(c,rt,d)=>[T(`La ${101+d.j} suena a los ${d.r} s`,timbres(c,0,'dia').some(x=>x.j===d.j&&x.d===d.r),'Pantalla 3.2, LN 1, Timbre Día.'),T('102 y 103 suenan como antes',suena(c,0,'dia',['1@0','2@10',d.j+'@'+d.r].sort().join(',')),'102 al momento y 103 a los 10 s.')]},
+{tit:'Prohibir un prefijo',R:{p:'905'},P:{p:'902'},e:d=>`Desde las extensiones con restricciones (103 a 108) no se debe poder llamar a los números que empiecen por <b>${d.p}</b>.`,
+ s:d=>[pan('5.2','Núm. restringidos'),`<p>En la columna <b>Clase 2</b>, escribe ${kb(d.p)} en la primera casilla libre.</p>`,'<p>Basta con la clase 2: las clases 3, 4 y 5 heredan lo que se prohíbe en ella. No pongas el 0 de acceso a línea.</p>',PF],
+ p:'Mira qué clase tienen esas extensiones en la 5.1, y recuerda que cada clase hereda lo de las anteriores.',chk:(c,rt,d)=>[T(`103 a 108 no pueden llamar al ${d.p}`,[2,3,4,5,6,7].every(j=>!puede(c,j,d.p+'123456','dia')),'Pantalla 5.2, clase 2.'),T('101 y 102 siguen sin restricciones',[0,1].every(j=>puede(c,j,d.p+'123456','dia')),'Son de clase 1.'),T('Los fijos normales siguen saliendo',[2,5].every(j=>puede(c,j,'968123456','dia')),'Revisa que no hayas prohibido de más.')]},
+{tit:'Programar una marcación rápida',R:{k:2,n:'968000555',t:'Imprenta'},P:{k:3,n:'910000666',t:'Colegio'},e:d=>`Al marcar <b>*0${d.k}</b> se debe llamar a «${d.t}», el <b>${d.n}</b>.`,
+ s:d=>[pan('4.1','Marcación rápida'),`<p>En el número <b>0${d.k}</b>, escribe el nombre ${kb(d.t)}.</p>`,`<p>En el número, escribe ${kb('0'+d.n)}. El primer 0 es el código de acceso a línea; sin él, da error.</p>`,PF],
+ p:'El número guardado debe empezar igual que cuando marcas a la calle.',chk:(c,rt,d)=>{const r=marcar(c,rtNuevo(),1,'*0'+d.k);return [T(`*0${d.k} llama al ${d.n}`,r.t==='fuera'&&r.num===d.n,'¿Has puesto el 0 de acceso a línea?'),T('*00 y *01 siguen igual',c.rap[0].num==='0968000444'&&c.rap[1].num==='0600000333','No cambies las que ya había.')];}},
+{tit:'Saltar a una extensión libre',R:{g:2,a:[2,3],b:'Circular'},P:{g:3,a:[6,7],b:'Finalizado'},e:d=>`Crea el grupo <b>${d.g}</b> con la ${EXg(d.a[0])} y la ${EXg(d.a[1])}. Si una está ocupada, la llamada debe saltar a la otra, con búsqueda <b>${d.b}</b>.`,
+ s:d=>[pan('2.6','Grupo de extensión'),`<p>En los jacks <b>0${d.a[0]+1}</b> y <b>0${d.a[1]+1}</b>, pon el grupo <b>${d.g}</b>.</p>`,`<p>En la segunda tabla, en la fila del grupo ${d.g}, elige la búsqueda <b>${d.b}</b>.</p><p>Circular da la vuelta al llegar al final; Finalizado se para en la última.</p>`,PF],
+ p:'Primero se meten en el grupo y después se activa la búsqueda, todo en la misma pantalla.',chk:(c,rt,d)=>[T(`Grupo ${d.g}: ${d.a.map(j=>101+j).join(' y ')}`,c.grupo.every((g,j)=>(+g===d.g)===d.a.includes(j)),'Pantalla 2.6. Las demás no deben estar en ese grupo.'),T(`Búsqueda ${d.b}`,c.busca[d.g]===d.b,'Segunda tabla de la 2.6.')]},
+{tit:'Nueva opción en la operadora',R:{k:5,j:0},P:{k:3,j:4},e:d=>`Por la noche, si quien llama marca <b>${d.k}</b> en la operadora automática, debe sonar la <b>${EXg(d.j)}</b>.`,
+ s:d=>[pan('7.1','Operadora automática (AA)'),`<p>En la tecla <b>${d.k}</b>, elige el <b>jack 0${d.j+1}</b>, que es la ${EXg(d.j)}.</p>`,`<p>Entra en <b>7.3 Permiso entrante</b> y comprueba que el jack 0${d.j+1} está marcado. Si no, la llamada se cortaría.</p>`,PF,`<p>Para probarlo: pon el reloj a las 22:00, llama desde la calle y marca ${d.k} en el teclado de quien llama.</p>`],
+ p:'Es la misma pantalla donde está la opción 7.',chk:(c,rt,d)=>{const o=opcionDisa(c,String(d.k)),s=opcionDisa(c,'7');return [T(`La opción ${d.k} llama a la ${101+d.j}`,o.t==='ext'&&o.j===d.j,'Pantallas 7.1 y 7.3.'),T('La opción 7 sigue llamando a Técnico',s.t==='ext'&&s.j===6,'No la cambies.')];}}
+];
+// ===== Ejercicios por parejas: uno resuelto y otro propuesto, con ventanas emergentes =====
+const EJ=PARES.flatMap((p,i)=>['R','P'].map(t=>({id:t+(i+1),n:i,t,par:p,tit:p.tit+(t==='R'?' (resuelto)':' (propuesto)'),d:p[t],mete:()=>{}})));
+const ejDe=id=>EJ.find(e=>e.id===id);let vP=[],vI=0;
+const vent=document.createElement('div');vent.id='vent';vent.hidden=true;vent.setAttribute('role','dialog');vent.setAttribute('aria-labelledby','vT');document.body.append(vent);
+function ventana(t,pasos,bot=''){vP=pasos;vI=0;vent.dataset.t=t;vent.dataset.b=bot;vent.hidden=false;pintaV();vent.querySelector('[data-v="x"]').focus();}
+function pintaV(){const n=vP.length;vent.innerHTML=`<div id="vC"><h3 id="vT">${vent.dataset.t}</h3><button data-v="x" aria-label="Cerrar">✕</button></div><div id="vB" aria-live="polite">${vP[vI]}</div><div id="vF">${n>1?`<button data-v="-"${vI?'':' disabled'}>Atrás</button><span>Paso ${vI+1} de ${n}</span><button class="prim" data-v="+"${vI<n-1?'':' disabled'}>Siguiente</button>`:''}${vI===n-1?vent.dataset.b:''}</div>`;}
+vent.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const v=b.dataset.v;if(v==='x'){vent.hidden=true;const c=document.querySelector('[data-ej]');if(c)c.focus();}if(v==='+'||v==='-'){vI+=v==='+'?1:-1;pintaV();const q=vent.querySelector(`[data-v="${v}"]:not(:disabled)`)||vent.querySelector('[data-v="x"]');q.focus();}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')vent.hidden=true;});
+// La ventana se puede mover para no tapar lo que se está usando
+vent.addEventListener('pointerdown',e=>{if(!e.target.closest('#vC')||e.target.closest('button'))return;const r=vent.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;const mu=m=>{vent.style.left=Math.max(0,Math.min(innerWidth-r.width,m.clientX-x))+'px';vent.style.top=Math.max(0,Math.min(innerHeight-60,m.clientY-y))+'px';vent.style.right=vent.style.bottom='auto';},fi=()=>{removeEventListener('pointermove',mu);removeEventListener('pointerup',fi);removeEventListener('pointercancel',fi);};addEventListener('pointermove',mu);addEventListener('pointerup',fi);addEventListener('pointercancel',fi);e.preventDefault();});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ej]');if(!b)return;const j=ejDe(trabajo);if(!j)return;if(b.dataset.ej==='sol')ventana('Solución: '+j.par.tit,j.par.s(j.d));if(b.dataset.ej==='pis')ventana('Pista: '+j.par.tit,[`<p>${j.par.p}</p>`],`<button data-tr="R${j.n+1}" data-cierra>Ver el resuelto</button>`);});
+document.addEventListener('click',e=>{if(e.target.closest('[data-cierra]'))vent.hidden=true;},true);
+function pintaEj(){
+  const n=t=>EJ.filter(e=>e.t===t&&hechos[e.id]).length,j=ejDe(trabajo),det=document.createElement('details');det.id='ejs';det.open=!!j;
+  det.innerHTML=`<summary><b>Ejercicios guiados</b> <span class="nota">${n('R')+n('P')} de ${EJ.length}</span></summary><ul class="pares">${PARES.map((p,i)=>`<li><span>${p.tit}</span><div>${['R','P'].map(t=>`<button data-tr="${t+(i+1)}"${trabajo===t+(i+1)?' aria-current="true"':''}>${hechos[t+(i+1)]?'✓ ':''}${t==='R'?'Resuelto':'Propuesto'}</button>`).join('')}</div></li>`).join('')}</ul>`;$('#listas').prepend(det);
+  if(!j)return;const on=averia===j.id;$('#trabajo').innerHTML=`<h2>${j.par.tit}</h2><p class="nota">Ejercicio ${j.t==='R'?'resuelto':'propuesto'} · Cliente: ${EMPRESA}</p><p>${j.par.e(j.d)}</p>${on?'<p>Estás en la centralita del cliente. Haz el cambio y comprueba.</p>':'<p>Al empezar se carga la centralita del cliente, que ya funciona. La tuya queda guardada y vuelve al salir.</p>'}<p class="bej">${on?'<button class="prim" id="comprobar">Comprobar ejercicio</button>':'<button class="prim" id="empieza">Practicar</button>'} ${j.t==='R'?'<button data-ej="sol">Ver la solución</button>':'<button data-ej="pis">Pista</button>'}</p>${ultRes?`<div id="res" role="status">${ultRes}</div>`:''}`;
+}
+function compEj(){const j=ejDe(trabajo),m=pendiente();if(m){ultRes='';ventana('Todavía no',[`<p>${m}</p>`]);return;}
+  intentos[j.id]=(intentos[j.id]||0)+1;const r=j.par.chk(cfg,rt,j.d),ok=r.every(q=>q.ok);ultRes=`<ul class="chk">${r.map(q=>`<li class="${q.ok?'bien':'mal'}">${q.ok?'✓':'✗'} ${q.txt}</li>`).join('')}</ul>`;
+  if(ok&&!hechos[j.id])hechos[j.id]={f:new Date().toLocaleString('es-ES'),n:intentos[j.id]};guarda();pintaTrabajo();
+  const sg=j.t==='R'?`<button class="prim" data-tr="P${j.n+1}" data-cierra>Ahora, uno parecido</button>`:j.n+1<PARES.length?`<button class="prim" data-tr="R${j.n+2}" data-cierra>Siguiente ejercicio</button>`:'';
+  ok?ventana('¡Bien hecho!',[`<p>${j.t==='R'?'Ya sabes cómo se hace. Prueba ahora con el propuesto, sin mirar la solución.':j.n+1<PARES.length?'Lo has resuelto por tu cuenta.':'Has terminado los ejercicios guiados. Sigue con los encargos.'}</p>`],sg):ventana('Casi',[`<p>Falta esto:</p><ul>${r.filter(q=>!q.ok).map(q=>`<li>${q.txt}${q.pista?`<br><span class="nota">${q.pista}</span>`:''}</li>`).join('')}</ul>`],j.t==='R'?'<button data-ej="sol">Ver la solución</button>':'<button data-ej="pis">Pista</button>');}
+// Al elegir un trabajo de la lista, se sube hasta el enunciado
+document.addEventListener('click',e=>{if(e.target.closest('[data-tr],#empieza'))setTimeout(()=>{const t=$('#trabajo');if(t.getBoundingClientRect().top<50&&t.scrollIntoView)t.scrollIntoView();},0);});
+
 carga();$('#nom').value=alumno.nom;$('#grupo').value=alumno.grupo;$('#dia').innerHTML=DIAS.map((d,i)=>`<option value="${i}">${d}</option>`).join('');
 if(!window.SIN_RELOJ)setInterval(segundo,1000);pintaTodo();
 
