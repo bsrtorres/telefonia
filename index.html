@@ -57,4 +57,5 @@ footer{margin-top:4.5rem;padding:1.4rem var(--m) 2.6rem;border-top:1px solid #d2
 <footer><p>Tu trabajo se guarda en el navegador de este ordenador. Antes de cambiar de equipo, descarga el informe y guarda la configuración. Son modelos didácticos, no productos de los fabricantes.</p></footer>
 <script>
 document.querySelectorAll('a[data-s]').forEach(a=>{try{const d=JSON.parse(localStorage.getItem(a.dataset.s)),n=d&&d.hechos?Object.keys(d.hechos).filter(k=>/^[EANBIDKF]\d/.test(k)&&k!=='I10').length:0,t=+a.dataset.n;if(n)a.querySelector('.est').innerHTML=`<span class="barra"><i style="width:${Math.min(100,n/t*100)}%"></i></span>${n} de ${t} encargos y averías`;}catch(e){}});
-</script></body></html>
+</script><footer data-autor style="flex:none;clear:both;text-align:center;padding:14px 16px 18px;font:500 14px/1.4 system-ui,sans-serif;color:inherit">© 2026 Benito Sánchez</footer>
+</body></html>
